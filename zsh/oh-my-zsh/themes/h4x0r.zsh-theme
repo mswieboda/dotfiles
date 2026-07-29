@@ -15,23 +15,28 @@ function collapse_pwd {
   pwdmaxlen=$(( ( pwdmaxlen < ${#dir} ) ? ${#dir} : pwdmaxlen ))
 
   local ADJUSTED_PWD=$PWD
+
   if [[ "$dir" != "$orig_dir" ]]; then
     ADJUSTED_PWD="${PWD%/*}/${dir}"
   fi
 
+  # swaps $HOME with ~
   local NEW_PWD=${ADJUSTED_PWD/$HOME/\~}
   local pwdoffset=$(( ${#NEW_PWD} - pwdmaxlen ))
+
   if [ ${pwdoffset} -gt "0" ]
     then
     NEW_PWD=${NEW_PWD:$pwdoffset:$pwdmaxlen}
     NEW_PWD=${trunc_symbol}/${NEW_PWD#*/}
   fi
 
-  # echo $(pwd | sed -e "s,^$HOME,~,")
   echo $NEW_PWD
 }
 
 git_state() {
+  __git_prompt_git rev-parse --git-dir &> /dev/null || return 0
+  [[ "$(__git_prompt_git config --get oh-my-zsh.hide-info 2>/dev/null)" == 1 ]] && return 0
+
   local red=$'\e[31m'
   local green=$'\e[32m'
   local yellow=$'\e[33m'
@@ -73,9 +78,26 @@ git_state() {
   fi
 }
 
-local prompt_chars=$'\n'"%F{#66FF00}%B$%b%f "
-local time="%{$FG[243]%}%*%{$reset_color%}"
-PROMPT='${time} $(collapse_pwd) $(git_state) %{$reset_color%}${prompt_chars}'
+git_branch() {
+  local ref
+  ref=$(__git_prompt_git symbolic-ref --short HEAD 2> /dev/null) \
+    || ref=$(__git_prompt_git describe --tags --exact-match HEAD 2> /dev/null) \
+    || ref=$(__git_prompt_git rev-parse --short HEAD 2> /dev/null) \
+    || return 0
 
-ZSH_THEME_GIT_PROMPT_DIRTY="%{$fg_bold[red]%}✗%{$reset_color%}"
-ZSH_THEME_GIT_PROMPT_CLEAN="%{$fg_bold[green]%}✓%{$reset_color%}"
+  local maxlen=50
+  (( ${#ref} > maxlen )) && ref="${ref:0:$maxlen}…"
+
+  local grey=$'\e[38;2;69;69;69m'   # dark grey #454545
+  local lime=$'\e[38;2;153;255;51m'   # #99FF33
+  local reset=$'\e[0m'
+  local left_paren="${grey}<${reset}"
+  local right_paren="${grey}>${reset}"
+
+  echo "${left_paren}${lime}${ref:gs/%/%%}${reset}${right_paren}"
+}
+
+local time="%{$FG[243]%}%*%{$reset_color%}"
+local prompt_chars=$'\n'"%F{#66FF00}%B$%b%f "
+
+PROMPT='${time} $(collapse_pwd) $(git_branch) $(git_state) %{$reset_color%}${prompt_chars}'
