@@ -2,18 +2,27 @@
 [user]
 	name = Matt Swieboda
 	email = mswieboda@users.noreply.github.com
+
+[init]
+	defaultBranch = main
+
 [pull]
 	rebase = true
+
 [core]
 	# pager = diff-so-fancy | less --tabs=4 -RFX
 	excludesfile = ~/.gitignore_global
+
 # [interactive]
 # 	diffFilter = diff-so-fancy --patch
+
 [color]
 	ui = true
+
 [color "diff-highlight"]
 	oldHighlight = 52 red
 	newHighlight = 22 34
+
 [color "diff"]
 	plain = white
 	meta = 11
@@ -27,11 +36,13 @@
 # Enforce SSH
 [url "ssh://git@github.com/"]
 	insteadOf = https://github.com/
+
 [url "ssh://git@github.com/"]
 	insteadOf = git@github.com:
 
 [alias]
 	rebase-cherry-pick = !~/dev/git-scripts/git-rebase-cherry-pick
+	latest-tag = describe --tags --abbrev=0
 
 # machine-local secrets/overrides (GitHub token URL rewrites, real work email, etc.) — never committed
 [include]
