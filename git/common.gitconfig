@@ -1,6 +1,46 @@
-# ~/dotfiles/git/common.gitconfig — shared git aliases/settings, included via [include] path
-# [alias]
-#     st = status
-#     co = checkout
-# [core]
-#     editor = vim
+# This is Git's per-user configuration file.
+[user]
+	name = Matt Swieboda
+	email = mswieboda@users.noreply.github.com
+[pull]
+	rebase = true
+[core]
+	# pager = diff-so-fancy | less --tabs=4 -RFX
+	excludesfile = ~/.gitignore_global
+# [interactive]
+# 	diffFilter = diff-so-fancy --patch
+[color]
+	ui = true
+[color "diff-highlight"]
+	oldHighlight = 52 red
+	newHighlight = 22 34
+[color "diff"]
+	plain = white
+	meta = 11
+	frag = magenta
+	func = 146
+	commit = yellow
+	old = red
+	new = 34
+	whitespace = red reverse
+
+# Might be conflictin with pushing `production` tag as ssh (required for deploys)
+# [http]
+# 	cookiefile = /Users/mswieboda/.gitcookies
+# [url "https://ghp_[redacted]:x-oauth-basic@github.com/"]
+# 	insteadOf = git@github.com:
+# [url "https://github.com/"]
+# 	insteadOf = git@github.com:
+
+# Enforce SSH
+[url "ssh://git@github.com/"]
+	insteadOf = https://github.com/
+[url "ssh://git@github.com/"]
+	insteadOf = git@github.com:
+
+[alias]
+	rebase-cherry-pick = !~/dev/git-scripts/git-rebase-cherry-pick
+
+# machine-local secrets/overrides (GitHub token URL rewrites, real work email, etc.) — never committed
+[include]
+	path = ~/.gitconfig.local

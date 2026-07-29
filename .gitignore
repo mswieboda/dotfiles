@@ -13,3 +13,6 @@
 # safety net: never commit local/secret overrides, even if created inside this repo by mistake
 *.local
 *secret*
+
+# raw, unsplit backup of the live ~/.zshrc — contains real tokens, never sourced, never committed
+/raw-backup.zsh

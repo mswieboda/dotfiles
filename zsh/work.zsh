@@ -1,4 +1,136 @@
 # ~/dotfiles/zsh/work.zsh — work-machine-only env vars, tokens, aliases
-# export JIRA_TOKEN="$(security find-generic-password -s 'jira-token' -w)"
-# alias deploy-staging='./bin/deploy staging'
-# export COMPANY_VPN_HOST="vpn.company.com"
+# secrets/tokens (JIRA_TOKEN, GIT_TOKEN, etc.) do NOT live here — see ~/.zshrc.local
+
+# --- IG laptop ---
+alias wdav-check="~/dev/wdav-check/wdav-check.sh"
+
+# --- RUBY ---
+# alias be="bundle exec"
+
+# tw and dough specific aliases
+# alias twapijsupdate="cd ~/code/tastyworks-api-js && npm run build && cd ~/code/bad-trader-mobile-app && rm -rf node_modules/@badtraderapp/tastyworks-api/dist && cp -r ../tastyworks-api-js/dist node_modules/@badtraderapp/tastyworks-api/dist"
+# alias twapijs="alias twapijsupdate && twapijsupdate"
+# alias drs="./../ruby-deploy-utils/deploy-ruby-service.sh"
+# alias release-gem="./../ruby-deploy-utils/release-gem.sh"
+# alias run-chef="./../ruby-deploy-utils/run-chef.sh"
+
+# rbenv
+# eval "$(rbenv init -)"
+
+# --- MOBILE DEV ---
+
+# both require `fasd`
+alias mz="fasd_cd -d $HOME/dev/boulangerie-workspace"
+alias ml="fasd -d -l $HOME/dev/boulangerie-workspace"
+
+# requires `fzf`
+mzz() {
+	candidates=("$HOME/dev/boulangerie-workspace"*)
+	local query="$*"
+	match="$(printf '%s\n' "${candidates[@]:t}" | fzf --query "$query")"
+	cd ~/dev/$match
+}
+
+# adds `idea` to PATH
+export PATH="/Applications/IntelliJ IDEA.app/Contents/MacOS:$PATH"
+
+# NOTE: does not load Android devices using this! use the `mij` workflow instead
+#       same way, `mij wt hide` to fuzzy search.
+#       TODO: copy workflow scripts here later to have them backed up
+# # requires `fzf`
+# mij() {
+#   # NOTE: make sure `idea` is in PATH!
+#   local dir=""
+#
+#   if [[ "$*" == "." || "$*" == ".." ]]; then
+#     dir="$PWD/$*"
+#   elif [[ -z "${*//[[:space:]]/}" ]]; then
+#   	dir="$HOME/dev/boulangerie-workspace"
+#   else
+#     dir="$(mzz $*)"
+#   fi
+#
+#   # DO NOT DO -n because it can't find Android devices anymore!!!
+#   # open -na "IntelliJ IDEA.app" --args "$dir"
+#
+#   open -a "IntelliJ IDEA.app" --args "$dir"
+# }
+
+# --- ALFRED WORKFLOWS backups ---
+# backed up Alfred workflow scripts for `mij`
+# Script Filter (keyword: mij Language: /bin/zsh --no-rcs)
+# for dir in "$HOME/dev/boulangerie-workspace"*; do
+#   name="${dir:t}"
+#   cat <<EOF
+# {"title": "$name", "arg": "$dir"}
+# EOF
+# done | jq -s '{items: .}'
+# Run Script (Language: /bin/zsh --no-rcs)
+# # clears out log
+# echo -n "" > /tmp/alfred-debug.log
+# echo ">>> RUN SCRIPT" >> /tmp/alfred-debug.log
+#
+# export PATH="$HOME/.jenv/bin:$PATH"
+# echo ">>> HOME: $HOME" >> /tmp/alfred-debug.log
+# echo ">>> PATH: $PATH" >> /tmp/alfred-debug.log
+# eval "$(jenv init -)"
+#
+# boule_workspace_dir_name=$1
+# echo ">>> boule_workspace_dir_name: $boule_workspace_dir_name" >> /tmp/alfred-debug.log
+#
+# # or version from `jenv local` inside of `$boule_workspace_dir_name`
+# cd $boule_workspace_dir_name
+# echo ">>> pwd: $PWD" >> /tmp/alfred-debug.log
+# java_ver=$(jenv local)
+# echo ">>> java_ver: $java_ver" >> /tmp/alfred-debug.log
+# jenv shell $java_ver
+#
+# jenv_shell=$(jenv shell)
+# echo ">>> jenv_shell: $jenv_shell" >> /tmp/alfred-debug.log
+# echo ">>> JENV_VERSION: $JENV_VERSION" >> /tmp/alfred-debug.log
+#
+# echo ">>> OPENING IntelliJ" >> /tmp/alfred-debug.log
+# open -a "IntelliJ IDEA.app" "$boule_workspace_dir_name"
+
+# requires `fzf`
+mxc() {
+	local dir=""
+
+	if [[ "$*" == "." || "$*" == ".." ]]; then
+	  dir="$PWD/$*"
+	elif [[ -z "${*//[[:space:]]/}" ]]; then
+		dir="$HOME/dev/boulangerie-workspace"
+	else
+	  dir="$(mzz $*)"
+	fi
+
+	open -a "Xcode.app" "$dir/ios-trading/app/tastytrade.xcodeproj"
+}
+
+# mij_old() {
+#   mz "$@"
+#   open -a "IntelliJ IDEA.app" --args "./"
+# }
+
+# --- Android ---
+# JAVA_HOME not needed, as it's done via jenv
+export ANDROID_HOME=$HOME/Library/Android/sdk
+export ANDROID_SDK_ROOT=$HOME/Library/Android/sdk
+export PATH=$PATH:$ANDROID_HOME/emulator
+export PATH=$PATH:$ANDROID_HOME/tools
+export PATH=$PATH:$ANDROID_HOME/tools/bin
+export PATH=$PATH:$ANDROID_HOME/platform-tools
+
+# Android ReactNative fastlane deployment to Google
+# https://docs.fastlane.tools/getting-started/android/setup/#set-up-environment-variables
+# export LC_ALL=en_US.UTF-8
+# export LANG=en_US.UTF-8
+
+# sdkman for java JDK zulu 11 (NOT USING - jenv instead!)
+# THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+# export SDKMAN_DIR="$HOME/.sdkman"
+# [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+# jEnv - JDK env switcher like nvm, rbenv etc
+export PATH="$HOME/.jenv/bin:$PATH"
+eval "$(jenv init -)"

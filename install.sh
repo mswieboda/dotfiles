@@ -15,7 +15,7 @@ link() {
 }
 
 link "$DOTFILES_DIR/zsh/loader.zsh" "$HOME/.zshrc-sample"
-link "$DOTFILES_DIR/zsh-theme/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r-sample.zsh-theme"
+link "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r-sample.zsh-theme"
 link "$DOTFILES_DIR/git/common.gitconfig" "$HOME/.gitconfig-sample"
 
 echo
