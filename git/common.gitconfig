@@ -1,0 +1,6 @@
+# ~/dotfiles/git/common.gitconfig — shared git aliases/settings, included via [include] path
+# [alias]
+#     st = status
+#     co = checkout
+# [core]
+#     editor = vim
