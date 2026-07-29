@@ -32,8 +32,6 @@ link "$DOTFILES_DIR/zsh/loader.zsh" "$HOME/.zshrc"
 link "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r.zsh-theme"
 link "$DOTFILES_DIR/git/common.gitconfig" "$HOME/.gitconfig"
 
-return 0;
-
 # ---- optional machine config ----
 echo
 read -r "REPLY?Enter machine name to load (~/.dotfiles.machine, e.g. work/personal/dev), or leave blank for none: "
