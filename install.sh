@@ -10,12 +10,29 @@ mkdir -p "$THEMES_DIR"
 link() {
   local src="$1" dest="$2"
   ln -sf "$src" "$dest"
-  echo "linked $dest -> $src"
+
+  local src_disp dest_disp
+
+  if [[ "$src" == "$HOME/"* ]]; then
+    src_disp="~/${src#$HOME/}"
+  else
+    src_disp="$src"
+  fi
+
+  if [[ "$dest" == "$HOME/"* ]]; then
+    dest_disp="~/${dest#$HOME/}"
+  else
+    dest_disp="$dest"
+  fi
+
+  echo "linked $dest_disp -> $src_disp"
 }
 
 link "$DOTFILES_DIR/zsh/loader.zsh" "$HOME/.zshrc"
 link "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r.zsh-theme"
 link "$DOTFILES_DIR/git/common.gitconfig" "$HOME/.gitconfig"
+
+return 0;
 
 # ---- optional machine config ----
 echo
