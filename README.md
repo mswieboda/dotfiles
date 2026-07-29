@@ -34,9 +34,5 @@ Two untracked, machine-local files, neither ever committed:
 git clone <this repo> ~/dotfiles
 cd ~/dotfiles
 ./install.sh
-source ~/.zshrc-sample   # try it out before touching your real ~/.zshrc
+source ~/.zshrc
 ```
-
-Everything installs with a `-sample` suffix (`~/.zshrc-sample`, `h4x0r-sample.zsh-theme`,
-`~/.gitconfig-sample`) so you can validate it risk-free. Once you're happy, point your real
-`~/.zshrc`, `ZSH_THEME`, and gitconfig `[include]` at these files.

@@ -1,4 +1,5 @@
-# ~/dotfiles/zsh/loader.zsh — symlinked to ~/.zshrc-sample; sources shared + machine-specific config
+# ~/dotfiles/zsh/loader.zsh — symlinked to ~/.zshrc; sources shared + machine-specific config
+
 source ~/dotfiles/zsh/common.zsh
 
 # untracked, sets DOTFILES_MACHINE=work|personal — kept separate from ~/.zshrc.local so
