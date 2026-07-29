@@ -1,7 +1,7 @@
 # ~/dotfiles/zsh/work.zsh — work-machine-only env vars, tokens, aliases
 # secrets/tokens (JIRA_TOKEN, GIT_TOKEN, etc.) do NOT live here — see ~/.zshrc.local
 
-# --- IG laptop ---
+# --- win defender anti-virus check ---
 alias wdav-check="~/dev/wdav-check/wdav-check.sh"
 
 # --- RUBY ---

@@ -24,14 +24,6 @@
 	new = 34
 	whitespace = red reverse
 
-# Might be conflictin with pushing `production` tag as ssh (required for deploys)
-# [http]
-# 	cookiefile = /Users/mswieboda/.gitcookies
-# [url "https://ghp_[redacted]:x-oauth-basic@github.com/"]
-# 	insteadOf = git@github.com:
-# [url "https://github.com/"]
-# 	insteadOf = git@github.com:
-
 # Enforce SSH
 [url "ssh://git@github.com/"]
 	insteadOf = https://github.com/

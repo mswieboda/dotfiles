@@ -1,6 +1,5 @@
 #!/usr/bin/env zsh
-# ~/dotfiles/install.sh — symlinks repo files into $HOME with a -sample suffix so they can be
-# tried out risk-free before replacing your real ~/.zshrc, theme, or gitconfig.
+# ~/dotfiles/install.sh — symlinks repo files into $HOME
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${(%):-%x}")" && pwd)"
@@ -14,11 +13,10 @@ link() {
   echo "linked $dest -> $src"
 }
 
-link "$DOTFILES_DIR/zsh/loader.zsh" "$HOME/.zshrc-sample"
-link "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r-sample.zsh-theme"
-link "$DOTFILES_DIR/git/common.gitconfig" "$HOME/.gitconfig-sample"
+link "$DOTFILES_DIR/zsh/loader.zsh" "$HOME/.zshrc"
+link "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r.zsh-theme"
+link "$DOTFILES_DIR/git/common.gitconfig" "$HOME/.gitconfig"
 
 echo
-echo "Done. Try it out first:"
-echo "  source ~/.zshrc-sample"
-echo "Once you're happy with it, point your real ~/.zshrc, ZSH_THEME, and gitconfig [include] at these files."
+echo "Installed zshrc, oh-my-zsh theme, global git config. Start new terminal, or in current:"
+echo "  source ~/.zshrc"
