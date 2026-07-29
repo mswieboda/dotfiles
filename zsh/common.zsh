@@ -11,23 +11,11 @@ export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="h4x0r"
 DISABLE_UNTRACKED_FILES_DIRTY="true"
 
-# Which plugins would you like to load?
-# Standard plugins can be found in $ZSH/plugins/
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-plugins=(
-	# asdf
-	git
-	fasd
-	fzf
-	zsh-autosuggestions
-	colorize
-	# command-not-found
-	# hitchhiker
-	# httpie
-	# magic-enter
-	# rand-quote
-)
+# --- oh-my-zsh PLUGINS load dynamically if available ---
+# sets plugins=(foo bar) via: with common, work, personal like ./loader.zsh
+source ~/dotfiles/zsh/oh-my-zsh/common-omz-plugins.zsh
 
+# --- LOAD oh-my-zsh ---
 source $ZSH/oh-my-zsh.sh
 
 # initialise completions with ZSH's compinit

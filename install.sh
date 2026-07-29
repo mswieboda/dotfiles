@@ -17,6 +17,29 @@ link "$DOTFILES_DIR/zsh/loader.zsh" "$HOME/.zshrc"
 link "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r.zsh-theme"
 link "$DOTFILES_DIR/git/common.gitconfig" "$HOME/.gitconfig"
 
+# ---- optional machine config ----
 echo
-echo "Installed zshrc, oh-my-zsh theme, global git config. Start new terminal, or in current:"
+read -r "REPLY?Enter machine name to load (~/.dotfiles.machine, e.g. work/personal/dev), or leave blank for none: "
+machine="$REPLY"
+
+# trim leading/trailing whitespace (includes newlines)
+machine="${machine#"${machine%%[![:space:]]*}"}"  # ltrim
+machine="${machine%"${machine##*[![:space:]]}"}"  # rtrim
+
+if [[ -n "$machine" && $machine != "loader" && $machine != "common" ]]; then
+  echo "$machine" > "$HOME/.dotfiles.machine"
+  echo "Wrote machine '$machine' to ~/.dotfiles.machine"
+else
+  echo "No machine provided; not creating ~/.dotfiles.machine"
+fi
+
+echo
+echo "Installed zshrc, oh-my-zsh theme, global git config."
+
+if [[ -n "$machine" && $machine != "loader" && $machine != "common" ]]; then
+  echo "Customized for '$machine' via ~/.dotfiles.machine file"
+fi
+
+echo
+echo "Launch new terminal, or:"
 echo "  source ~/.zshrc"

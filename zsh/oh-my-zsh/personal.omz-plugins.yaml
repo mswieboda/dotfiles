@@ -1,0 +1,14 @@
+# ----------
+# NOTE: in specific format (not exactly YAML, see ./common-omz-plugins.zsh)
+# ----------
+
+cmd_dep:
+  - asdf
+
+# others to consider:
+# other:
+#   - command-not-found
+#   - hitchhiker
+#   - httpie
+#   - magic-enter
+#   - rand-quote
