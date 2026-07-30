@@ -1,11 +1,22 @@
+# Scales a max-length value with the current terminal width so prompt
+# segments shrink on narrow terminals but stay full-size at >= refwidth.
+_scaled_maxlen() {
+  local base=$1 min=$2 refwidth=${3:-100}
+  local cols=${COLUMNS:-$refwidth}
+  local len=$(( cols * base / refwidth ))
+  (( len > base )) && (( len = base ))
+  (( len < min )) && (( len = min ))
+  echo $len
+}
+
 function collapse_pwd {
   # How many characters of the $PWD should be kept
-  local pwdmaxlen=39
+  local pwdmaxlen=$(_scaled_maxlen 75 15)
 
   # Indicate that there has been dir truncation
   local trunc_symbol="…"
   local dir=${PWD##*/}
-  local dir_head=10 dir_tail=20
+  local dir_head=$(_scaled_maxlen 50 10) dir_tail=$(_scaled_maxlen 50 15)
   local orig_dir=$dir
 
   if (( ${#dir} > dir_head + dir_tail + ${#trunc_symbol} )); then
@@ -85,7 +96,7 @@ git_branch() {
     || ref=$(__git_prompt_git rev-parse --short HEAD 2> /dev/null) \
     || return 0
 
-  local maxlen=50
+  local maxlen=$(_scaled_maxlen 50 15)
   (( ${#ref} > maxlen )) && ref="${ref:0:$maxlen}…"
 
   local grey=$'\e[38;2;69;69;69m'   # dark grey #454545

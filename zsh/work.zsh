@@ -33,6 +33,11 @@ ml() {
 }
 
 mz() {
+  if [[ "$*" == "" ]]; then
+    cd "$HOME/dev/boulangerie-workspace"
+    return
+  fi
+
   local matches=("${(@f)$(_boulangerie_matches "$@")}")
   case ${#matches[@]} in
     0) echo "no match" >&2; return 1 ;;
@@ -55,10 +60,10 @@ mz() {
 
 # requires `fzf`
 mzz() {
-	candidates=("$HOME/dev/boulangerie-workspace"*)
-	local query="$*"
-	match="$(printf '%s\n' "${candidates[@]:t}" | fzf --query "$query")"
-	cd ~/dev/$match
+  candidates=("$HOME/dev/boulangerie-workspace"*)
+  local query="$*"
+  match="$(printf '%s\n' "${candidates[@]:t}" | fzf --query "$query")"
+  cd ~/dev/$match
 }
 
 # adds `idea` to PATH
@@ -75,7 +80,7 @@ export PATH="/Applications/IntelliJ IDEA.app/Contents/MacOS:$PATH"
 #   if [[ "$*" == "." || "$*" == ".." ]]; then
 #     dir="$PWD/$*"
 #   elif [[ -z "${*//[[:space:]]/}" ]]; then
-#   	dir="$HOME/dev/boulangerie-workspace"
+#     dir="$HOME/dev/boulangerie-workspace"
 #   else
 #     dir="$(mzz $*)"
 #   fi
@@ -124,17 +129,17 @@ export PATH="/Applications/IntelliJ IDEA.app/Contents/MacOS:$PATH"
 
 # requires `fzf`
 mxc() {
-	local dir=""
+  local dir=""
 
-	if [[ "$*" == "." || "$*" == ".." ]]; then
-	  dir="$PWD/$*"
-	elif [[ -z "${*//[[:space:]]/}" ]]; then
-		dir="$HOME/dev/boulangerie-workspace"
-	else
-	  dir="$(mzz $*)"
-	fi
+  if [[ "$*" == "." || "$*" == ".." ]]; then
+    dir="$PWD/$*"
+  elif [[ -z "${*//[[:space:]]/}" ]]; then
+    dir="$HOME/dev/boulangerie-workspace"
+  else
+    dir="$(mzz $*)"
+  fi
 
-	open -a "Xcode.app" "$dir/ios-trading/app/tastytrade.xcodeproj"
+  open -a "Xcode.app" "$dir/ios-trading/app/tastytrade.xcodeproj"
 }
 
 # mij_old() {
