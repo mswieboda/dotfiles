@@ -49,3 +49,5 @@
 	path = ~/.gitconfig.local
 [pager]
 	branch = false
+[submodule]
+	recurse = true
