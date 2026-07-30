@@ -47,3 +47,5 @@
 # machine-local secrets/overrides (GitHub token URL rewrites, real work email, etc.) — never committed
 [include]
 	path = ~/.gitconfig.local
+[pager]
+	branch = false
