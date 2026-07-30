@@ -19,9 +19,39 @@ alias wdav-check="~/dev/wdav-check/wdav-check.sh"
 
 # --- MOBILE DEV ---
 
-# both require `fasd`
-alias mz="fasd_cd -d $HOME/dev/boulangerie-workspace"
-alias ml="fasd -d -l $HOME/dev/boulangerie-workspace"
+_boulangerie_matches() {
+  local candidates=(${(f)"$(printf '%s\n' $HOME/dev/boulangerie-workspace*(N:t))"})
+  local term
+  for term in "$@"; do
+    candidates=(${(f)"$(printf '%s\n' "${candidates[@]}" | grep -i -- "$term")"})
+  done
+  printf '%s\n' "${candidates[@]}"
+}
+
+ml() {
+  _boulangerie_matches "$@"
+}
+
+mz() {
+  local matches=("${(@f)$(_boulangerie_matches "$@")}")
+  case ${#matches[@]} in
+    0) echo "no match" >&2; return 1 ;;
+    1) cd "$HOME/dev/${matches[1]}" ;;
+    *)
+      # multiple matches: fall back to most recently modified as the tiebreak
+      local newest
+      newest="$(ls -dt "${matches[@]/#/$HOME/dev/}" | head -1)"
+      echo "multiple matches, picking most recent:" >&2
+      printf '  %s\n' "${matches[@]}" >&2
+      cd "$newest"
+      ;;
+  esac
+}
+
+# # both require `fasd`, and while they work for symlinks
+# # they require you to have `cd`'d there before! so i replaced with above
+# alias mz="fasd_cd -d $HOME/dev/boulangerie-workspace"
+# alias ml="fasd -d -l $HOME/dev/boulangerie-workspace"
 
 # requires `fzf`
 mzz() {
