@@ -13,7 +13,7 @@ DISABLE_UNTRACKED_FILES_DIRTY="true"
 
 # --- oh-my-zsh PLUGINS load dynamically if available ---
 # sets plugins=(foo bar) via: with common, work, personal like ./loader.zsh
-source ~/dotfiles/zsh/oh-my-zsh/common-omz-plugins.zsh
+source $HOME/dotfiles/zsh/oh-my-zsh/common-omz-plugins.zsh
 
 # --- LOAD oh-my-zsh ---
 source $ZSH/oh-my-zsh.sh
@@ -27,7 +27,7 @@ autoload -U zmv
 # --- GENERAL PRODUCTIVITY / UTILITIES ---
 
 # config dir
-export XDG_CONFIG_HOME=~/.config
+export XDG_CONFIG_HOME=$HOME/.config
 
 # iTerm shell integration
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"

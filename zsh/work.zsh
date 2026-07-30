@@ -2,13 +2,13 @@
 # secrets/tokens (JIRA_TOKEN, GIT_TOKEN, etc.) do NOT live here — see ~/.zshrc.local
 
 # --- win defender anti-virus check ---
-alias wdav-check="~/dev/wdav-check/wdav-check.sh"
+alias wdav-check="$HOME/dev/wdav-check/wdav-check.sh"
 
 # --- RUBY ---
 # alias be="bundle exec"
 
 # tw and dough specific aliases
-# alias twapijsupdate="cd ~/code/tastyworks-api-js && npm run build && cd ~/code/bad-trader-mobile-app && rm -rf node_modules/@badtraderapp/tastyworks-api/dist && cp -r ../tastyworks-api-js/dist node_modules/@badtraderapp/tastyworks-api/dist"
+# alias twapijsupdate="cd $HOME/code/tastyworks-api-js && npm run build && cd $HOME/code/bad-trader-mobile-app && rm -rf node_modules/@badtraderapp/tastyworks-api/dist && cp -r ../tastyworks-api-js/dist node_modules/@badtraderapp/tastyworks-api/dist"
 # alias twapijs="alias twapijsupdate && twapijsupdate"
 # alias drs="./../ruby-deploy-utils/deploy-ruby-service.sh"
 # alias release-gem="./../ruby-deploy-utils/release-gem.sh"
@@ -63,7 +63,7 @@ mzz() {
   candidates=("$HOME/dev/boulangerie-workspace"*)
   local query="$*"
   match="$(printf '%s\n' "${candidates[@]:t}" | fzf --query "$query")"
-  cd ~/dev/$match
+  cd $HOME/dev/$match
 }
 
 # adds `idea` to PATH

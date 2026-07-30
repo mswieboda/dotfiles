@@ -86,8 +86,8 @@ machine=${DOTFILES_MACHINE}
 machine=${machine#"${machine%%[![:space:]]*}"}  # ltrim
 machine=${machine%"${machine##*[![:space:]]}"}  # rtrim
 
-if [[ -n $machine && $machine != "common" && -f ~/dotfiles/zsh/oh-my-zsh/"$machine.zsh" ]]; then
-  parse_plugin_yml ~/dotfiles/zsh/oh-my-zsh/"$machine.omz-plugins.yaml"
+if [[ -n $machine && $machine != "common" && -f $HOME/dotfiles/zsh/oh-my-zsh/"$machine.zsh" ]]; then
+  parse_plugin_yml $HOME/dotfiles/zsh/oh-my-zsh/"$machine.omz-plugins.yaml"
 fi
 
 # start filtering!

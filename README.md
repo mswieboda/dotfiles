@@ -6,7 +6,7 @@ Shared shell/git/theme config, split into common vs. machine-specific pieces, in
 
 ```
 zsh/
-├── loader.zsh       # sources common.zsh, then ~/.zshrc.machine, then work.zsh/personal.zsh, then ~/.zshrc.local
+├── loader.zsh       # sources common.zsh, then ~/.dotfiles.machine, then work.zsh/personal.zsh, then ~/.zshrc.local
 ├── common.zsh       # shared aliases, functions, PATH, theme config
 ├── work.zsh         # work-machine-only env vars/aliases
 ├── personal.zsh     # personal-machine-only env vars/aliases
@@ -21,7 +21,7 @@ install.sh           # symlinks the above into $HOME
 ```
 
 Two untracked, machine-local files, neither ever committed:
-- `~/.zshrc.machine` — sets `DOTFILES_MACHINE=work` or `DOTFILES_MACHINE=personal`. Sourced early
+- `~/.dotfiles.machine` — sets `DOTFILES_MACHINE=work` or `DOTFILES_MACHINE=personal`. Sourced early
   (before the work/personal branch) so it can actually govern which file loads. Keeps machine
   identity out of the tracked repo entirely — no hostnames hardcoded in git. Falls back to
   `personal.zsh` if unset.
