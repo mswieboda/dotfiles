@@ -91,6 +91,20 @@ export PATH="/Applications/IntelliJ IDEA.app/Contents/MacOS:$PATH"
 #   open -a "IntelliJ IDEA.app" --args "$dir"
 # }
 
+# filters logs from iPhone (relaunches in sim)
+ios-log() {
+  local udid="${1:-2076D815-7024-447A-B089-4B193065580A}"
+  xcrun simctl spawn "$udid" log stream --level debug --predicate 'processImagePath contains "tastytrade"' --style compact \
+    | tee /tmp/tastytrade-full.log \
+    | grep --line-buffered '>>>' \
+    | bat -pp -l log
+}
+
+# TODO: add one for android logcat filtering '>>>' too
+# a-log() {
+
+# }
+
 # --- ALFRED WORKFLOWS backups ---
 # backed up Alfred workflow scripts for `mij`
 # Script Filter (keyword: mij Language: /bin/zsh --no-rcs)
