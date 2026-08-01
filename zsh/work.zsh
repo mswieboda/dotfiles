@@ -93,17 +93,28 @@ export PATH="/Applications/IntelliJ IDEA.app/Contents/MacOS:$PATH"
 
 # filters logs from iPhone (relaunches in sim)
 ios-log() {
+  # TODO: make filter '>>>' if empty
+  local filter="$*"
   local udid="${1:-2076D815-7024-447A-B089-4B193065580A}"
   xcrun simctl spawn "$udid" log stream --level debug --predicate 'processImagePath contains "tastytrade"' --style compact \
-    | tee /tmp/tastytrade-full.log \
-    | grep --line-buffered '>>>' \
+    | tee /tmp/tastytrade-ios-full.log \
+    | grep --line-buffered "$filter" \
     | bat -pp -l log
 }
 
-# TODO: add one for android logcat filtering '>>>' too
-# a-log() {
+a-run() {
+  emulator -avd Pixel_9a > /dev/null 2>&1 &
+}
 
-# }
+a-log() {
+  # TODO: make filter '>>>' if empty
+  local filter="$*"
+  local device=$(adb devices | awk '/^emulator-/{print $1; exit}')
+  adb -s "$device" logcat --pid=$(adb -s "$device" shell pidof -s com.ig.tastyworks.app) \
+    | tee /tmp/tastytrade-android-full.log \
+    |  grep --line-buffered "$filter" \
+    | bat -pp -l log
+}
 
 # --- ALFRED WORKFLOWS backups ---
 # backed up Alfred workflow scripts for `mij`
