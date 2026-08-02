@@ -60,6 +60,8 @@ git_diff_untracked() {
 }
 alias gdut='git_diff_untracked'
 alias gdu='git diff --staged'
+alias gl='git log --graph --pretty=format:"%C(auto)%h %s %C(auto)%d"'
+alias gpl='git pull'
 
 # --- DOTFILES INTROSPECTION ---
 
