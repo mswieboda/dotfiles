@@ -1,53 +1,60 @@
-# This is Git's per-user configuration file.
 [user]
-	name = Matt Swieboda
-	email = mswieboda@users.noreply.github.com
+  name = Matt Swieboda
+  email = mswieboda@users.noreply.github.com
 
 [init]
-	defaultBranch = main
+  defaultBranch = main
 
 [pull]
-	rebase = true
+  rebase = true
 
 [core]
-	# pager = diff-so-fancy | less --tabs=4 -RFX
-	excludesfile = ~/.gitignore_global
+  excludesfile = ~/.gitignore
+  pager = diff-so-fancy | less --tabs=4 -RFX
 
-# [interactive]
-# 	diffFilter = diff-so-fancy --patch
+[interactive]
+  diffFilter = diff-so-fancy --patch
 
 [color]
-	ui = true
+  ui = true
 
+# --- diff-so-fancy intra-line highlight colors ---
 [color "diff-highlight"]
-	oldHighlight = 52 red
-	newHighlight = 22 34
+  oldNormal = red # "#210000"
+  newNormal = green # "#002100"
+  oldHighlight = red bold "#210000"
+  newHighlight = green bold "#002100"
 
+# --- Git diff base colors ---
 [color "diff"]
-	plain = white
-	meta = 11
-	frag = magenta
-	func = 146
-	commit = yellow
-	old = red
-	new = 34
-	whitespace = red reverse
+  # context = "#99FF33" (right now it's default)
+  normal = "#99FF33"
+  meta = "#99FF33"
+  frag = magenta bold
+  func = white bold
+  commit = yellow bold
+  old = red bold # "#170000"
+  new = dim green bold # "#001700"
+  whitespace = red reverse
+
+# --- Optional diff-so-fancy tweaks ---
+[diff-so-fancy]
+  first-run = false
+  stripLeadingSymbols = true # true to trim starting "+/-"
 
 # Enforce SSH
 [url "ssh://git@github.com/"]
-	insteadOf = https://github.com/
+  insteadOf = https://github.com/
 
 [url "ssh://git@github.com/"]
-	insteadOf = git@github.com:
+  insteadOf = git@github.com:
 
 [alias]
-	rebase-cherry-pick = !~/dev/git-scripts/git-rebase-cherry-pick
-	latest-tag = describe --tags --abbrev=0
+  rebase-cherry-pick = !~/dev/git-scripts/git-rebase-cherry-pick
+  latest-tag = describe --tags --abbrev=0
 
-# machine-local secrets/overrides (GitHub token URL rewrites, real work email, etc.) — never committed
 [include]
-	path = ~/.gitconfig.local
+  path = ~/.gitconfig.local
+
 [pager]
-	branch = false
-[submodule]
-	recurse = true
+  branch = false

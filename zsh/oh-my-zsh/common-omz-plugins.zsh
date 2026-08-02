@@ -39,9 +39,6 @@ parse_plugin_yml() {
   local key val line
   local in_cmd_dep=0 in_other=0
 
-  plugins_cmd_dep=()
-  plugins_other=()
-
   while IFS= read -r line || [[ -n $line ]]; do
     # trim leading/trailing whitespace (simple form)
     line=${line##+([[:space:]])}
@@ -81,13 +78,14 @@ parse_plugin_yml() {
 }
 
 
-# --- load a specfic ./$DOTFILES_MACHINE.zsh (if it exists in this repo) ---
+# --- load a specfic ./$DOTFILES_MACHINE.omz-plugins.yaml (if it exists in this repo) ---
 machine=${DOTFILES_MACHINE}
 machine=${machine#"${machine%%[![:space:]]*}"}  # ltrim
 machine=${machine%"${machine##*[![:space:]]}"}  # rtrim
+local machine_file=$HOME/dotfiles/zsh/oh-my-zsh/"$machine.omz-plugins.yaml"
 
-if [[ -n $machine && $machine != "common" && -f $HOME/dotfiles/zsh/oh-my-zsh/"$machine.zsh" ]]; then
-  parse_plugin_yml $HOME/dotfiles/zsh/oh-my-zsh/"$machine.omz-plugins.yaml"
+if [[ -n $machine && $machine != "common" && -f $machine_file ]]; then
+  parse_plugin_yml $machine_file
 fi
 
 # start filtering!
