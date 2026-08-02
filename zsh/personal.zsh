@@ -21,6 +21,9 @@ export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 # # beads rust, suppresses low-level dependency logging
 # export RUST_LOG=error
 
+# --- AI TUIs ---
+alias agy='EDITOR="subl -n -w" agy'
+
 # Pi (AI agent TUI)
 # export PATH="$HOME/.local/share/fnm/node-versions/v22.19.0/installation/bin:$PATH"
 
