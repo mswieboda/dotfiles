@@ -20,21 +20,19 @@
 
 # --- diff-so-fancy intra-line highlight colors ---
 [color "diff-highlight"]
-  oldNormal = red # "#210000"
-  newNormal = green # "#002100"
-  oldHighlight = red bold "#210000"
-  newHighlight = green bold "#002100"
+  oldNormal = "#FF007F" bold
+  newNormal = "#99FF33" bold
+  oldHighlight = "#FF007F" "#3A001C" bold
+  newHighlight = "#99FF33" "#113A11" bold
 
 # --- Git diff base colors ---
 [color "diff"]
-  # context = "#99FF33" (right now it's default)
-  normal = "#99FF33"
-  meta = "#99FF33"
-  frag = magenta bold
-  func = white bold
-  commit = yellow bold
-  old = red bold # "#170000"
-  new = dim green bold # "#001700"
+  meta = "#99FF33" bold
+  frag = cyan bold
+  func = "#00FFFF" bold
+  commit = "#FFFF00" bold
+  old = "#FF007F" bold
+  new = "#99FF33" bold
   whitespace = red reverse
 
 # --- Optional diff-so-fancy tweaks ---
