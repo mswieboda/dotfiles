@@ -62,6 +62,25 @@ alias gdut='git_diff_untracked'
 alias gdu='git diff --staged'
 alias gl='git log --graph --pretty=format:"%C(auto)%h %s %C(auto)%d"'
 alias gpl='git pull'
+alias gs='git status'
+# run any git command with delta side-by-side disabled (unified view) for easy copying
+gud() {
+  if (( $# == 0 )); then
+    git -c delta.side-by-side=false diff
+  else
+    git -c delta.side-by-side=false "$@"
+  fi
+}
+
+# run any git command with delta side-by-side forced enabled
+unalias gsd 2>/dev/null
+gsd() {
+  if (( $# == 0 )); then
+    git -c delta.side-by-side=true diff
+  else
+    git -c delta.side-by-side=true "$@"
+  fi
+}
 
 # --- DOTFILES INTROSPECTION ---
 
