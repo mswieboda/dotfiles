@@ -18,28 +18,20 @@
 [color]
   ui = true
 
-# --- diff-so-fancy intra-line highlight colors ---
-[color "diff-highlight"]
-  oldNormal = "#FF007F" bold
-  newNormal = "#99FF33" bold
-  oldHighlight = "#FF007F" "#3A001C" bold
-  newHighlight = "#99FF33" "#113A11" bold
-
-# --- Git diff base colors ---
-[color "diff"]
-  meta = "#99FF33" bold
-  frag = cyan bold
-  func = "#00FFFF" bold
-  commit = "#FFFF00" bold
-  old = "#FF007F" bold
-  new = "#99FF33" bold
-  whitespace = red reverse
-
 # --- Delta configuration ---
 [delta]
   syntax-theme = GitHub
+  dark = true
+  minus-style = syntax
+  plus-style = syntax
   line-numbers = false
   side-by-side = true
+  wrap-max-lines = unlimited
+  highlight-removed = true
+  minus-style = "syntax #260001"
+  minus-emph-style = "syntax #550003"
+  plus-style = "syntax #012600"
+  plus-emph-style = "syntax #013100"
 
 # Enforce SSH
 [url "ssh://git@github.com/"]
