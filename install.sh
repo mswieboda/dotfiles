@@ -7,6 +7,24 @@ THEMES_DIR="$HOME/.oh-my-zsh/custom/themes"
 
 mkdir -p "$THEMES_DIR"
 
+show_help() {
+  cat <<'EOF'
+Usage: ./install.sh [options]
+
+Options:
+  -m, --machine <name>  Use <name> as the machine, skipping the interactive prompt. Writes
+                         ~/.dotfiles.machine and links git/<name>.gitconfig / merges
+                         git/<name>.gitignore, same as typing <name> at the prompt.
+      --gitignore        Rebuild ~/.gitignore only, from git/common.gitignore plus whatever
+                         machine is already in ~/.dotfiles.machine (if that file exists) —
+                         skips everything else. Not combinable with -m/--machine.
+  -h, --help             Show this help and exit.
+
+With no options, prompts interactively for a machine name, then links zshrc, oh-my-zsh theme,
+git config, and git ignore into $HOME.
+EOF
+}
+
 link() {
   local name="$1" src="$2" dest="$3"
   ln -sf "$src" "$dest"
@@ -52,8 +70,60 @@ generate_gitignore() {
   link "$label" "$outfile" "$HOME/.gitignore"
 }
 
+# --- parse args ---
+machine_arg=""
+machine_flag_given=0
+rebuild_gitignore_only=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -m|--machine)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: missing value for $1" >&2
+        echo >&2
+        show_help >&2
+        exit 1
+      fi
+      machine_arg="$2"
+      machine_flag_given=1
+      shift 2
+      ;;
+    --gitignore)
+      rebuild_gitignore_only=1
+      shift
+      ;;
+    -h|--help)
+      show_help
+      exit 0
+      ;;
+    *)
+      echo "Error: unknown option '$1'" >&2
+      echo >&2
+      show_help >&2
+      exit 1
+      ;;
+  esac
+done
+
+if (( rebuild_gitignore_only && machine_flag_given )); then
+  echo "Error: --gitignore doesn't accept -m/--machine — it always uses the machine" >&2
+  echo "already in ~/.dotfiles.machine." >&2
+  exit 1
+fi
+
+if (( machine_flag_given )); then
+  if [[ -z "$machine_arg" ]]; then
+    echo "Error: -m/--machine value cannot be empty" >&2
+    exit 1
+  fi
+  if [[ "$machine_arg" == "loader" || "$machine_arg" == "common" ]]; then
+    echo "Error: '$machine_arg' is a reserved name (used by loader.zsh/common.zsh) — choose a different machine name" >&2
+    exit 1
+  fi
+fi
+
 # --- fast path: rebuild ~/.gitignore only, using the already-persisted machine ---
-if [[ "${1:-}" == "--gitignore" ]]; then
+if (( rebuild_gitignore_only )); then
   machine=""
   if [[ -f "$HOME/.dotfiles.machine" ]]; then
     machine="$(<"$HOME/.dotfiles.machine")"
@@ -65,11 +135,18 @@ if [[ "${1:-}" == "--gitignore" ]]; then
 fi
 
 # --- optional machine config ---
-echo
-echo "Enter machine name to load (~/.dotfiles.machine, e.g. work/personal/dev)"
-read -r "REPLY?or leave blank for none: "
-echo
-machine="$REPLY"
+if (( machine_flag_given )); then
+  machine="$machine_arg"
+  echo
+  echo "Using machine '$machine' (from -m/--machine)"
+  echo
+else
+  echo
+  echo "Enter machine name to load (~/.dotfiles.machine, e.g. work/personal/dev)"
+  read -r "REPLY?or leave blank for none: "
+  echo
+  machine="$REPLY"
+fi
 
 # trim leading/trailing whitespace (includes newlines)
 machine="${machine#"${machine%%[![:space:]]*}"}"  # ltrim
