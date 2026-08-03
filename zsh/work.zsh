@@ -4,6 +4,10 @@
 # --- win defender anti-virus check ---
 alias wdav-check="$HOME/dev/wdav-check/wdav-check.sh"
 
+# --- AI TUIs ---
+# CTRL+G opens the prompt in Sublime; --wait blocks so the TUI waits for the save/close
+alias claude='EDITOR="subl --new-window --wait" claude'
+
 # --- RUBY ---
 # alias be="bundle exec"
 

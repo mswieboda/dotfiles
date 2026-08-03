@@ -22,7 +22,8 @@ export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 # export RUST_LOG=error
 
 # --- AI TUIs ---
-alias agy='EDITOR="subl -n -w" agy'
+# CTRL+G opens the prompt in Sublime; --wait blocks so the TUI waits for the save/close
+alias agy='EDITOR="subl --new-window --wait" agy'
 
 # Pi (AI agent TUI)
 # export PATH="$HOME/.local/share/fnm/node-versions/v22.19.0/installation/bin:$PATH"
