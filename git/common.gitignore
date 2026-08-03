@@ -1,7 +1,7 @@
 # --- Operating System Files ---
 .DS_Store
 .DS_Store?
-._*
+# ._*
 .Spotlight-V100
 .Trashes
 ehthumbs.db
@@ -37,6 +37,12 @@ vendor/
 .vscode/
 *.sublime-project
 *.sublime-workspace
-.project
-.classpath
-.settings/
+# .project
+# .classpath
+# .settings/
+
+# --- AI TUIs ---
+.pi/
+
+# --- Android ---
+.kotlin/

@@ -1,0 +1,6 @@
+# ~/dotfiles/git/personal.gitconfig — personal-machine-only git config overrides
+# loaded via ~/.gitconfig.machine (symlinked by install.sh), included by common.gitconfig
+# before ~/.gitconfig.local — secrets/tokens do NOT live here, see ~/.gitconfig.local
+
+# [user]
+#   email = you@personal-example.com
