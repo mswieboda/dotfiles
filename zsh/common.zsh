@@ -82,6 +82,76 @@ gsd() {
   fi
 }
 
+# preview every delta syntax-theme against a real diff, using our own [delta] config
+# (`delta --show-syntax-themes` renders a fixed built-in demo that ignores minus/plus-style,
+# side-by-side, etc. -- `--syntax-theme` on the CLI does layer on top of gitconfig, so loop)
+# each theme becomes its own file in one `less` session:  ] next  [ prev  q quit
+# (`n` still repeats a search within a theme; the ]/[ rebind needs less >= 582)
+# usage: delta-themes [git-diff-args...]   e.g. `delta-themes HEAD~3`, `delta-themes --staged`
+# pathspecs work too, to aim it at a good sample: `delta-themes HEAD~3 -- '*.rb'`
+# falls back to `git show HEAD` when the working tree is clean
+# the diff is capped (see max_files/max_lines) so all ~28 themes stay a quick, comparable read
+delta-themes() {
+  local diff capped note tmpdir fname
+  local max_files=5 max_lines=35 total shown before after
+  local -a themes
+
+  # NOTE: no --color=always -- delta re-highlights anyway (output is byte-identical), and git's
+  # escape sequences would break the `^diff --git` anchors the cap below relies on
+  diff="$(git diff -U1 "$@" 2>/dev/null)"
+  [[ -z "$diff" ]] && diff="$(git show -U1 "${@:-HEAD}" 2>/dev/null)"
+  if [[ -z "$diff" ]]; then
+    print -u2 -- "delta-themes: nothing to preview (not a git repo, or no diff for these args)"
+    return 1
+  fi
+
+  # git has no per-file line cap, so: keep the first $max_files files, and within each keep the
+  # header plus $max_lines lines of hunk body. delta renders a diff cut off mid-hunk just fine.
+  total=$(print -r -- "$diff" | grep -c '^diff --git ')
+  before=$(print -r -- "$diff" | wc -l)
+  capped="$(print -r -- "$diff" | awk -v maxf=$max_files -v maxl=$max_lines '
+    /^diff --git / { nf++; body = 0; inbody = 0 }
+    nf > maxf      { next }
+    /^@@/          { inbody = 1 }
+    !inbody        { print; next }
+    body < maxl    { print; body++ }
+  ')"
+  after=$(print -r -- "$capped" | wc -l)
+  shown=$(( total < max_files ? total : max_files ))
+  local -a bits
+  (( total > max_files )) && bits+=("$shown of $total files")
+  (( after < before ))    && bits+=("<=$max_lines lines per file")
+  (( $#bits ))            && note=$'\e[2m'"capped: ${(j:, :)bits}"$'\e[0m'
+
+  themes=("${(@f)$(delta --list-syntax-themes | awk -F'\t' '{ print $2 }')}")
+  tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/delta-themes.XXXXXXXX")"
+
+  {
+    # ] / [ jump between themes; less's own :n / :p keep working
+    print -rl -- '#command' '] next-file' '[ prev-file' > "$tmpdir/lesskey"
+
+    local i
+    for i in {1..$#themes}; do
+      # zero-padded so the *.diff glob below sorts in --list-syntax-themes order
+      fname="$(printf '%02d-%s.diff' $i "${themes[$i]// /-}")"
+      {
+        print -r -- $'\e[1m'"${themes[$i]}"$'\e[0m'"  ($i/$#themes)  $note"
+        # delta can't detect the width when writing to a file, so hand it the terminal's
+        print -r -- "$capped" | delta --syntax-theme="${themes[$i]}" \
+          --paging=never --width="${COLUMNS:-120}"
+      } > "$tmpdir/$fname"
+    done
+
+    # cd in a subshell: less labels files exactly as passed, so relative names keep its
+    # status line readable (`07-Dracula.diff (file 7 of 28)`) instead of a /var/folders path
+    # --no-lessopen: these are already-rendered ANSI, so our chroma $LESSOPEN must keep out
+    # (it also mangles the parens in names like `Solarized-(dark)`)
+    ( cd "$tmpdir" && less -R --no-lessopen --lesskey-src=lesskey -- *.diff )
+  } always {
+    [[ -n "$tmpdir" ]] && rm -rf -- "$tmpdir"
+  }
+}
+
 # --- DOTFILES INTROSPECTION ---
 
 # renders the *actual* chain of files loaded by ~/.zshrc (loader.zsh -> common/machine/local)

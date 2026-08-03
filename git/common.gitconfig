@@ -20,18 +20,28 @@
 
 # --- Delta configuration ---
 [delta]
-  syntax-theme = GitHub
+  # syntax-theme intentionally unset: with dark/light it picks
+  # "Monokai Extended" (dark) or "GitHub" (light) automatically.
+  # syntax-theme = "Monokai Extended"
+  #
+  # dark/light pick the built-in palette AND the default syntax-theme, and are
+  # what the `auto` color below resolves against. Pinning it skips delta's
+  # terminal-background query (--detect-dark-light, which can race with pagers).
   dark = true
-  minus-style = syntax
-  plus-style = syntax
+
   line-numbers = false
   side-by-side = true
   wrap-max-lines = unlimited
-  highlight-removed = true
-  minus-style = "syntax #260001"
-  minus-emph-style = "syntax #550003"
-  plus-style = "syntax #012600"
-  plus-emph-style = "syntax #013100"
+
+  # "syntax" = syntax-highlight the text, "auto" = delta's dark/light-aware
+  # background (dark: #3f0001 / #002800, light: #ffe0e0 / #d0ffd0).
+  # Replace `auto` with a hex to hardcode, e.g. "syntax #290000".
+  minus-style = "syntax auto"
+  plus-style = "syntax auto"
+
+  # emph (within-line) styles default to "normal auto" / "syntax auto"
+  # minus-emph-style = "syntax #550003"
+  # plus-emph-style = "syntax #013100"
 
 # Enforce SSH
 [url "ssh://git@github.com/"]
