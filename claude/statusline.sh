@@ -3,8 +3,34 @@
 # Read the JSON payload from standard input
 input=$(cat)
 
-# Get CWD from input payload or pwd
-CWD=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // .project.path // empty')
+# Extract every field we need in a single jq pass, one value per line.
+# One read per line (not a tab split) so an empty value stays an empty field -
+# tab is IFS whitespace, so `IFS=$'\t' read` would collapse it and shift the rest.
+{
+  IFS= read -r CWD
+  IFS= read -r model
+  IFS= read -r context_used
+  IFS= read -r context_remaining
+  IFS= read -r lines_added
+  IFS= read -r lines_removed
+  IFS= read -r duration_ms
+  IFS= read -r total_cost
+} <<<"$(jq -r '[
+    (.workspace.current_dir // .cwd // .project.path // ""),
+    (.model.display_name // "Unknown"),
+    (.context_window.used_percentage // 0),
+    (.context_window.remaining_percentage // 100),
+    (.cost.total_lines_added // 0),
+    (.cost.total_lines_removed // 0),
+    (.cost.total_duration_ms // 0),
+    (.cost.total_cost_usd // 0)
+  ] | .[]' <<<"$input" 2>/dev/null)"
+
+# Guard against unparseable input leaving values empty
+: "${model:=Unknown}" "${context_used:=0}" "${context_remaining:=100}" \
+  "${lines_added:=0}" "${lines_removed:=0}" "${duration_ms:=0}" "${total_cost:=0}"
+
+# Fall back to pwd when the payload carries no directory
 if [ -z "$CWD" ]; then
   CWD=$(pwd)
 fi
@@ -36,8 +62,22 @@ render_zsh_theme_prompt() {
   )
 }
 
-# Determine active Zsh theme from dotfiles config (defaults to h4x0r)
-ACTIVE_THEME=$(grep -E '^ZSH_THEME=' "$HOME/dotfiles/zsh/common.zsh" 2>/dev/null | cut -d'"' -f2)
+# Determine active Zsh theme from dotfiles config (defaults to h4x0r).
+# Read with builtins - grep/cut here costs ~18ms per status line render.
+ZSH_CONFIG="$HOME/dotfiles/zsh/common.zsh"
+ACTIVE_THEME=""
+if [ -r "$ZSH_CONFIG" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      ZSH_THEME=*)
+        ACTIVE_THEME=${line#ZSH_THEME=}
+        ACTIVE_THEME=${ACTIVE_THEME#\"}
+        ACTIVE_THEME=${ACTIVE_THEME%\"}
+        break
+        ;;
+    esac
+  done < "$ZSH_CONFIG"
+fi
 ACTIVE_THEME=${ACTIVE_THEME:-"h4x0r"}
 
 # Render Zsh theme prompt line for the current workspace directory
@@ -58,29 +98,17 @@ render_fallback_prompt() {
   echo "${cwd_display}${vcs}"
 }
 
-# if [ -n "$ZSH_THEME_PROMPT" ]; then
-#   CLAUDE_ZSH_PROMPT="${ZSH_THEME_PROMPT}"
-# else
-#   CLAUDE_ZSH_PROMPT="$(render_fallback_prompt)"
-# fi
+if [ -n "$ZSH_THEME_PROMPT" ]; then
+  CLAUDE_ZSH_PROMPT="${ZSH_THEME_PROMPT}"
+else
+  CLAUDE_ZSH_PROMPT="$(render_fallback_prompt)"
+fi
 
-# Extract model and context info from JSON
-model=$(echo "$input" | jq -r '.model.display_name // "Unknown"')
-context_used=$(echo "$input" | jq -r '.context_window.used_percentage // 0')
-context_remaining=$(echo "$input" | jq -r '.context_window.remaining_percentage // 100')
-
-# Extract session stats
-lines_added=$(echo "$input" | jq -r '.cost.total_lines_added // 0')
-lines_removed=$(echo "$input" | jq -r '.cost.total_lines_removed // 0')
-duration_ms=$(echo "$input" | jq -r '.cost.total_duration_ms // 0')
-total_cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
-
-# Round cost to 3 decimal places
-total_cost=$(printf "%.3f" "$total_cost")
-
-# Round context percentages to whole numbers
-context_used=$(printf "%.0f" "$context_used")
-context_remaining=$(printf "%.0f" "$context_remaining")
+# Round cost to 3 decimal places, context percentages to whole numbers.
+# printf -v assigns in place, avoiding a subshell per value.
+printf -v total_cost "%.3f" "$total_cost"
+printf -v context_used "%.0f" "$context_used"
+printf -v context_remaining "%.0f" "$context_remaining"
 
 # Format duration as human-readable
 format_duration() {
