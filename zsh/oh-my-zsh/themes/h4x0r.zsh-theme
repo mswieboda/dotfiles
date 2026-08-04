@@ -48,11 +48,11 @@ git_state() {
   __git_prompt_git rev-parse --git-dir &> /dev/null || return 0
   [[ "$(__git_prompt_git config --get oh-my-zsh.hide-info 2>/dev/null)" == 1 ]] && return 0
 
-  local red=$'\e[31m'
-  local green=$'\e[32m'
-  local yellow=$'\e[33m'
-  local orange=$'\e[38;5;208m'
-  local reset=$'\e[0m'
+  local red="%F{red}"
+  local green="%F{green}"
+  local yellow="%F{yellow}"
+  local orange="%F{208}"
+  local reset="%f"
 
   local status_output
   status_output=$(git status --porcelain=v2 --branch 2>/dev/null) || return
@@ -99,16 +99,17 @@ git_branch() {
   local maxlen=$(_scaled_maxlen 50 15)
   (( ${#ref} > maxlen )) && ref="${ref:0:$maxlen}…"
 
-  local grey=$'\e[38;2;69;69;69m'   # dark grey #454545
-  local lime=$'\e[38;2;153;255;51m'   # #99FF33
-  local reset=$'\e[0m'
+  local grey="%F{#454545}"   # dark grey #454545
+  local lime="%F{#99FF33}"   # #99FF33
+  local reset="%f"
   local left_paren="${grey}<${reset}"
   local right_paren="${grey}>${reset}"
 
   echo "${left_paren}${lime}${ref:gs/%/%%}${reset}${right_paren}"
 }
 
-local time="%{$FG[243]%}%*%{$reset_color%}"
+local time="%F{#767676}%*%f"
 local prompt_chars=$'\n'"%F{#66FF00}%B$%b%f "
 
-PROMPT='${time} $(collapse_pwd) $(git_branch) $(git_state) %{$reset_color%}${prompt_chars}'
+AGY_PROMPT='${time} $(collapse_pwd) $(git_branch) $(git_state) %{$reset_color%}'
+PROMPT="${AGY_PROMPT}${prompt_chars}"

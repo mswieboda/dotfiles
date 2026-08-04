@@ -177,6 +177,10 @@ if [[ -n "$machine" && -f "$DOTFILES_DIR/git/$machine.gitconfig" ]]; then
   link "gitconfig ($machine)" "$DOTFILES_DIR/git/$machine.gitconfig" "$HOME/.gitconfig.machine"
 fi
 
+if command -v agy >/dev/null 2>&1 && [[ -d "$HOME/.gemini/antigravity-cli" ]]; then
+  link "agy-statusline" "$DOTFILES_DIR/agy/statusline.sh" "$HOME/.gemini/antigravity-cli/statusline.sh"
+fi
+
 generate_gitignore "$machine"
 
 echo
