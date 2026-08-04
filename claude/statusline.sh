@@ -35,73 +35,27 @@ if [ -z "$CWD" ]; then
   CWD=$(pwd)
 fi
 
-# ==============================================================================
-# HELPER: Render active Zsh theme prompt in standalone mode (~2ms execution)
-# ==============================================================================
-render_zsh_theme_prompt() {
-  local target_dir="$1"
-  local theme_name="$2"
+# Theme resolution, theme render and the fallback prompt are shared with
+# agy/statusline.sh. Located relative to this script (no fork) so a surprising
+# $HOME cannot silently turn the whole prompt line into a blank.
+SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/lib/statusline-prompt.sh"
+[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/lib/statusline-prompt.sh"
+source "$SL_LIB"
 
-  (
-    cd "$target_dir" 2>/dev/null || return 1
-    zsh -c '
-      setopt prompt_subst
-      autoload -Uz colors && colors
-      __git_prompt_git() { git "$@"; }
+resolve_active_theme
 
-      THEME_FILE="'"$HOME/dotfiles/zsh/oh-my-zsh/themes/${theme_name}.zsh-theme"'"
-      if [ ! -f "$THEME_FILE" ]; then
-        THEME_FILE="'"$HOME/.oh-my-zsh/themes/${theme_name}.zsh-theme"'"
-      fi
-
-      if [ -f "$THEME_FILE" ]; then
-        source "$THEME_FILE" 2>/dev/null
-        print -P "${AGY_PROMPT:-$PROMPT}" | head -n 1
-      fi
-    ' 2>/dev/null
-  )
-}
-
-# Determine active Zsh theme from dotfiles config (defaults to h4x0r).
-# Read with builtins - grep/cut here costs ~18ms per status line render.
-ZSH_CONFIG="$HOME/dotfiles/zsh/common.zsh"
-ACTIVE_THEME=""
-if [ -r "$ZSH_CONFIG" ]; then
-  while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in
-      ZSH_THEME=*)
-        ACTIVE_THEME=${line#ZSH_THEME=}
-        ACTIVE_THEME=${ACTIVE_THEME#\"}
-        ACTIVE_THEME=${ACTIVE_THEME%\"}
-        break
-        ;;
-    esac
-  done < "$ZSH_CONFIG"
-fi
-ACTIVE_THEME=${ACTIVE_THEME:-"h4x0r"}
-
-# Render Zsh theme prompt line for the current workspace directory
+# Render Zsh theme prompt line for the current workspace directory.
+#
+# No width hint is passed: Claude Code's payload carries no terminal width, so
+# there is nothing honest to hand over and the theme renders at its minimum
+# segment lengths (as it always has here). If a width ever appears in the
+# payload, feed it through theme_render_columns and pass the result as $3.
 ZSH_THEME_PROMPT=$(render_zsh_theme_prompt "$CWD" "$ACTIVE_THEME")
-
-# Fallback CWD & Git status
-render_fallback_prompt() {
-  local cwd_display=$(echo "$CWD" | sed "s|^$HOME|~|")
-  local branch vcs
-  branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-  if [ -n "$branch" ]; then
-    if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
-      vcs=" \033[90m<\033[0m\033[32m${branch}\033[0m \033[31;1mX\033[0m\033[90m>\033[0m"
-    else
-      vcs=" \033[90m<\033[0m\033[32m${branch}\033[0m\033[90m>\033[0m"
-    fi
-  fi
-  echo "${cwd_display}${vcs}"
-}
 
 if [ -n "$ZSH_THEME_PROMPT" ]; then
   CLAUDE_ZSH_PROMPT="${ZSH_THEME_PROMPT}"
 else
-  CLAUDE_ZSH_PROMPT="$(render_fallback_prompt)"
+  CLAUDE_ZSH_PROMPT=$(render_fallback_prompt "$CWD")
 fi
 
 # Round cost to 3 decimal places, context percentages to whole numbers.
@@ -156,10 +110,13 @@ else
   context_color="$RED"
 fi
 
-# Repaint the theme prompt's uncolored/reset text in DEFAULT instead of letting
-# it fall back to Claude's grey (collapse_pwd emits no color of its own)
-zsh_prompt="${ZSH_THEME_PROMPT//"$FG_DEFAULT"/$DEFAULT}"
+# Repaint the prompt line's uncolored/reset text in DEFAULT instead of letting
+# it fall back to Claude's grey (collapse_pwd emits no color of its own).
+# RESET is swapped too so the fallback prompt, which resets after each segment,
+# gets the same treatment as the theme's.
+zsh_prompt="${CLAUDE_ZSH_PROMPT//"$FG_DEFAULT"/$DEFAULT}"
 zsh_prompt="${zsh_prompt//"$RESET_ALL"/$DEFAULT}"
+zsh_prompt="${zsh_prompt//"$RESET"/$DEFAULT}"
 
 # Build status line with original content, then Claude info on new line
 echo -e "${DEFAULT}${zsh_prompt}${RESET}"

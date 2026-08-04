@@ -48,59 +48,29 @@ if [ -z "$COLS" ] || [ "$COLS" = "null" ]; then
 fi
 [ -z "$COLS" ] && COLS=80
 
-# ==============================================================================
-# HELPER: Render active Zsh theme prompt in standalone mode (~31ms execution,
-# almost entirely the one `git status` the theme runs)
-# ==============================================================================
-render_zsh_theme_prompt() {
-  local target_dir="$1"
-  local theme_name="$2"
+# Theme resolution, theme render (~31ms, almost entirely the one `git status`
+# the theme runs), the fallback prompt and visible_len are shared with
+# claude/statusline.sh. Located relative to this script (no fork) so a
+# surprising $HOME cannot silently blank out row 2.
+SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/lib/statusline-prompt.sh"
+[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/lib/statusline-prompt.sh"
+source "$SL_LIB"
 
-  (
-    cd "$target_dir" 2>/dev/null || return 1
-    # NOTE: COLUMNS is deliberately NOT passed through. A non-interactive zsh
-    # with no tty reports COLUMNS=0, so the theme's _scaled_maxlen clamps every
-    # segment to its minimum and the prompt line comes out short. Handing over
-    # the real width makes the path readable but lets the theme's own budgets
-    # (75 cols of path + 50 of branch) exceed the terminal and wrap row 2.
-    zsh -c '
-      setopt prompt_subst
-      autoload -Uz colors && colors
-      __git_prompt_git() { git "$@"; }
+resolve_active_theme
 
-      THEME_FILE="'"$HOME/dotfiles/zsh/oh-my-zsh/themes/${theme_name}.zsh-theme"'"
-      if [ ! -f "$THEME_FILE" ]; then
-        THEME_FILE="'"$HOME/.oh-my-zsh/themes/${theme_name}.zsh-theme"'"
-      fi
-
-      if [ -f "$THEME_FILE" ]; then
-        source "$THEME_FILE" 2>/dev/null
-        print -P "${AGY_PROMPT:-$PROMPT}" | head -n 1
-      fi
-    ' 2>/dev/null
-  )
-}
-
-# Determine active Zsh theme from dotfiles config (defaults to h4x0r).
-# Read with builtins - grep/cut here costs ~18ms per status line render.
-ZSH_CONFIG="$HOME/dotfiles/zsh/common.zsh"
-ACTIVE_THEME=""
-if [ -r "$ZSH_CONFIG" ]; then
-  while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in
-      ZSH_THEME=*)
-        ACTIVE_THEME=${line#ZSH_THEME=}
-        ACTIVE_THEME=${ACTIVE_THEME#\"}
-        ACTIVE_THEME=${ACTIVE_THEME%\"}
-        break
-        ;;
-    esac
-  done < "$ZSH_CONFIG"
+# Width available to row 2: everything except the anti-wrap margin, less the
+# product badge and its separating space when that badge will be kept (see the
+# ROW 2 section - it is dropped below 60 columns).
+BADGE_LEN=${#PROD}; BADGE_LEN=$((BADGE_LEN + ${#VER} + 2))   # "prod vVER"
+ROW2_AVAIL=$((COLS - 1))
+if [ "$COLS" -ge 60 ]; then
+  ROW2_AVAIL=$((ROW2_AVAIL - BADGE_LEN - 1))
 fi
-ACTIVE_THEME=${ACTIVE_THEME:-"h4x0r"}
 
-# Render Zsh theme prompt line for the current workspace directory
-ZSH_THEME_PROMPT=$(render_zsh_theme_prompt "$CWD" "$ACTIVE_THEME")
+# Render Zsh theme prompt line for the current workspace directory, telling the
+# theme how much room it has (theme_render_columns explains the conversion)
+theme_render_columns "$ROW2_AVAIL"
+ZSH_THEME_PROMPT=$(render_zsh_theme_prompt "$CWD" "$ACTIVE_THEME" "$THEME_COLUMNS")
 
 # ─── ANSI Colors & Styles (From statusline_example.sh) ───────────────────────
 # Real escape bytes rather than "\033" text, so visible_len() below can match
@@ -124,32 +94,6 @@ FG_BRIGHT_MAGENTA="${E}[95m"
 FG_BRIGHT_WHITE="${E}[97m"
 
 NUM_COLOR="${FG_BRIGHT_WHITE}${B}"
-
-# Width of a colored string in terminal columns, returned in $visible_len_out.
-# Strips SGR escapes with parameter expansion rather than `echo -e | sed`,
-# which cost ~11ms per call and was needed five times per render.
-visible_len() {
-  local s=$1 out=""
-  while :; do
-    case "$s" in
-      *"${E}["*)
-        out="${out}${s%%"${E}["*}"   # text before the escape
-        s="${s#*"${E}["}"            # drop through the "ESC[" opener
-        case "$s" in
-          *m*) s="${s#*m}" ;;        # drop the parameters and final "m"
-          *)   break ;;              # unterminated: no printable text left
-        esac
-        ;;
-      *) out="${out}${s}"; break ;;
-    esac
-  done
-
-  # ${#} counts code points; the wrench is the one double-width glyph we print
-  visible_len_out=${#out}
-  case "$out" in
-    *🔧*) visible_len_out=$((visible_len_out + 1)) ;;
-  esac
-}
 
 # Format for display (float with 1 decimal place, e.g. 7.9)
 LC_NUMERIC=C printf -v PCT_FMT "%.1f" "$USED_PCT"
@@ -271,29 +215,11 @@ LINE1_CONTENT="${LEFT_LINE1}${padding1}${RIGHT_LINE1}"
 # ==============================================================================
 # ROW 2: CWD & VCS  │  Product Info (Right-aligned)
 # ==============================================================================
-# Get Git branch and status directly using git commands (fallback)
-render_fallback_prompt() {
-  # $tilde, not a literal ~: unquoted `~` here would tilde-expand straight back
-  # to $HOME (making the swap a no-op) and a quoted `\~` keeps the backslash
-  local tilde="~"
-  local cwd_display=${CWD/#$HOME/$tilde}
-  local branch vcs
-  branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-  if [ -n "$branch" ]; then
-    if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
-      vcs=" $FG_GRAY<$R$FG_GREEN${branch}$R ${E}[31;1mX$R$FG_GRAY>$R"
-    else
-      vcs=" $FG_GRAY<$R$FG_GREEN${branch}$R$FG_GRAY>$R"
-    fi
-  fi
-  echo "${cwd_display}${vcs}"
-}
-
-# Left part of Row 2: Zsh Theme Prompt
+# Left part of Row 2: Zsh Theme Prompt, or the shared fallback if it failed
 if [ -n "$ZSH_THEME_PROMPT" ]; then
   LEFT_LINE2="${ZSH_THEME_PROMPT}"
 else
-  LEFT_LINE2=$(render_fallback_prompt)
+  LEFT_LINE2=$(render_fallback_prompt "$CWD")
 fi
 
 # Right part of Row 2: Subtle dimmed grey product badge. Dropped on narrow
