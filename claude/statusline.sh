@@ -9,6 +9,7 @@ input=$(cat)
 {
   IFS= read -r CWD
   IFS= read -r model
+  IFS= read -r effort_level
   IFS= read -r context_used
   IFS= read -r context_remaining
   IFS= read -r lines_added
@@ -20,6 +21,7 @@ input=$(cat)
 } <<<"$(jq -r '[
     (.workspace.current_dir // .cwd // .project.path // ""),
     (.model.display_name // "Unknown"),
+    (.effort.level // ""),
     (.context_window.used_percentage // 0),
     (.context_window.remaining_percentage // 100),
     (.cost.total_lines_added // 0),
@@ -120,6 +122,10 @@ RED="${E}[31m"
 GREY="${E}[38;5;250m"
 GREY_DIM="${E}[38;5;243m"
 GOLD="${E}[38;5;136m"
+ORANGE="${E}[38;5;208m"
+DARK_RED="${E}[38;5;124m"
+PURPLE="${E}[38;5;129m"
+DARK_PURPLE="${E}[38;5;54m"
 
 # Sequences the Zsh theme emits to hand color back to the terminal default.
 # Claude Code renders unstyled status line text in its own dim grey, so these
@@ -136,6 +142,25 @@ else
   context_color="$RED"
 fi
 
+# Effort level gets its own icon/color per tier (mirrors Claude Code's own
+# effort picker) so it reads as a distinct signal, not a model-name suffix.
+# Unrecognized/absent levels fall through to an empty icon, which suppresses
+# the whole segment below rather than printing a bare "()".
+case "$effort_level" in
+  low)        effort_icon="○"; effort_color="$GREEN" ;;
+  medium|med) effort_icon="◐"; effort_color="$YELLOW" ;;
+  high)       effort_icon="●"; effort_color="$ORANGE" ;;
+  xhigh)      effort_icon="◉"; effort_color="$DARK_RED" ;;
+  max)        effort_icon="◈"; effort_color="$PURPLE" ;;
+  ultra)      effort_icon="✦"; effort_color="$DARK_PURPLE" ;;
+  *)          effort_icon=""; effort_color="" ;;
+esac
+
+effort_segment=""
+if [ -n "$effort_icon" ]; then
+  effort_segment="${DEFAULT} (${effort_color}${effort_icon} ${effort_level}${RESET}${DEFAULT})"
+fi
+
 # Repaint the prompt line's uncolored/reset text in DEFAULT instead of letting
 # it fall back to Claude's grey (collapse_pwd emits no color of its own).
 # RESET is swapped too so the fallback prompt, which resets after each segment,
@@ -146,7 +171,7 @@ zsh_prompt="${zsh_prompt//"$RESET"/$DEFAULT}"
 
 # Build status line with original content, then Claude info on new line
 echo -e "${DEFAULT}${zsh_prompt}${RESET}"
-echo -ne "${CYAN}${model}${RESET}"
+echo -ne "${CYAN}${model}${RESET}${effort_segment}"
 echo -ne "${DEFAULT} - ${context_color}${context_used}% used${RESET}"
 echo -ne "${DEFAULT} | ${GREY}${context_remaining}% remaining${RESET}"
 echo -ne "${DEFAULT} | ${RESET}session: ${GREY_DIM}${duration_str}${RESET}"
