@@ -181,6 +181,11 @@ if command -v agy >/dev/null 2>&1 && [[ -d "$HOME/.gemini/antigravity-cli" ]]; t
   link "agy-statusline" "$DOTFILES_DIR/agy/statusline.sh" "$HOME/.gemini/antigravity-cli/statusline.sh"
 fi
 
+if command -v claude >/dev/null 2>&1 || [[ -d "$HOME/.claude" ]]; then
+  mkdir -p "$HOME/.claude"
+  link "claude-statusline" "$DOTFILES_DIR/claude/statusline.sh" "$HOME/.claude/statusline.sh"
+fi
+
 generate_gitignore "$machine"
 
 echo

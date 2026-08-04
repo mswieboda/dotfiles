@@ -16,3 +16,6 @@
 
 # raw backup of old agy statusline
 agy/raw-backup-statusline.sh
+
+# raw backup of old claude statusline
+claude/raw-backup-statusline.sh
