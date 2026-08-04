@@ -17,7 +17,6 @@ input=$(cat)
   IFS= read -r duration_ms
   IFS= read -r total_cost
   IFS= read -r input_tokens
-  IFS= read -r output_tokens
 } <<<"$(jq -r '[
     (.workspace.current_dir // .cwd // .project.path // ""),
     (.model.display_name // "Unknown"),
@@ -28,14 +27,13 @@ input=$(cat)
     (.cost.total_lines_removed // 0),
     (.cost.total_duration_ms // 0),
     (.cost.total_cost_usd // 0),
-    (.context_window.total_input_tokens // 0),
-    (.context_window.total_output_tokens // 0)
+    (.context_window.total_input_tokens // 0)
   ] | .[]' <<<"$input" 2>/dev/null)"
 
 # Guard against unparseable input leaving values empty
 : "${model:=Unknown}" "${context_used:=0}" "${context_remaining:=100}" \
   "${lines_added:=0}" "${lines_removed:=0}" "${duration_ms:=0}" "${total_cost:=0}" \
-  "${input_tokens:=0}" "${output_tokens:=0}"
+  "${input_tokens:=0}"
 
 # Fall back to pwd when the payload carries no directory
 if [ -z "$CWD" ]; then
@@ -95,21 +93,20 @@ duration_str=$(format_duration "$duration_ms")
 format_tokens() {
   local n=$1 tenths
   case "$n" in
-    ''|*[!0-9]*) format_tokens_out="0.0k"; return 0 ;;
+    ''|*[!0-9]*) format_tokens_str="0.0k"; return 0 ;;
   esac
 
   if [ "$n" -ge 1000000 ]; then
     tenths=$(( (n + 50000) / 100000 ))
-    printf -v format_tokens_out "%d.%dM" $((tenths / 10)) $((tenths % 10))
+    printf -v format_tokens_str "%d.%dM" $((tenths / 10)) $((tenths % 10))
   else
     tenths=$(( (n + 50) / 100 ))
-    printf -v format_tokens_out "%d.%dk" $((tenths / 10)) $((tenths % 10))
+    printf -v format_tokens_str "%d.%dk" $((tenths / 10)) $((tenths % 10))
   fi
 }
 
 # These are the current context window's totals, not cumulative session usage
-format_tokens "$input_tokens";  input_str=$format_tokens_out
-format_tokens "$output_tokens"; output_str=$format_tokens_out
+format_tokens "$input_tokens";  input_str=$format_tokens_str
 
 # Colors (real escape bytes, so they can also be substituted into theme output)
 E=$'\033'
@@ -172,9 +169,9 @@ zsh_prompt="${zsh_prompt//"$RESET"/$DEFAULT}"
 # Build status line with original content, then Claude info on new line
 echo -e "${DEFAULT}${zsh_prompt}${RESET}"
 echo -ne "${CYAN}${model}${RESET}${effort_segment}"
-echo -ne "${DEFAULT} - ${context_color}${context_used}% used${RESET}"
-echo -ne "${DEFAULT} | ${GREY}${context_remaining}% remaining${RESET}"
-echo -ne "${DEFAULT} | ${RESET}session: ${GREY_DIM}${duration_str}${RESET}"
+echo -ne "${DEFAULT} - ${context_color}${context_used}% u${RESET}"
+echo -ne "${DEFAULT} | ${GREY}${context_remaining}% r${RESET}"
+echo -ne "${DEFAULT} | ${RESET}sess: ${GREY_DIM}${duration_str}${RESET}"
 echo -ne "${DEFAULT} | ${GREEN}+${lines_added}${RESET} ${RED}-${lines_removed}${RESET}"
 echo -ne "${DEFAULT} | ${GOLD}\$${total_cost}${RESET}"
-echo -ne "${DEFAULT} | ${RESET}tokens: ${GREY_DIM}${input_str}${RESET} ctx / ${GREY_DIM}${output_str}${RESET} last"
+echo -ne "${DEFAULT} | ${RESET}${GREY_DIM}${input_str}${RESET} ctx tokens"
