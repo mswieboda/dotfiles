@@ -95,23 +95,6 @@ export PATH="/Applications/IntelliJ IDEA.app/Contents/MacOS:$PATH"
 #   open -a "IntelliJ IDEA.app" --args "$dir"
 # }
 
-# filters logs from iPhone (relaunches in sim)
-iphone-log() {
-  local default_filter=">>>"
-  local filter="${*:-$default_filter}"
-
-  # TODO: add default device "iPhone 17 (26.5)"
-  # and find the UDID via something inside of `~/.claude/skills/ios-run-common/run-ios.sh` maybe
-  local udid="${1:-2076D815-7024-447A-B089-4B193065580A}"
-
-  echo "Logging iPhone udid: $udid filter: $filter"
-
-  xcrun simctl spawn "$udid" log stream --level debug --predicate 'processImagePath contains "tastytrade"' --style compact \
-    | tee /tmp/tastytrade-iphone-full.log \
-    | grep --line-buffered "$filter" \
-    | bat -pp -l log
-}
-
 android-em() {
   local device="Pixel_9a"
   local args="${*:-$device}"
@@ -134,10 +117,14 @@ android-log() {
     | bat -pp -l log
 }
 
-# TODO add similar `android-run()` function to do same as iphone-run
+# TODO: add similar `android-run()` function to do same as iphone-run
 # local device="Pixel_9a"
 # local args="${*:-$device}"
 alias android-run="~/.claude/skills/android-run/run.sh"
+
+iphone-r-pkgs() {
+  xcodebuild -resolvePackageDependencies -project ./ios-trading/app/tastytrade.xcodeproj
+}
 
 iphone-run() {
   local device="iPhone 17 (26.5)"
@@ -146,6 +133,23 @@ iphone-run() {
   echo "Building and running iPhone from `${pwd}` sim: $args"
 
   ~/.claude/skills/ios-run-common/run-ios.sh "$args"
+}
+
+# filters logs from iPhone (relaunches in sim)
+iphone-log() {
+  local default_filter=">>>"
+  local filter="${*:-$default_filter}"
+
+  # TODO: add default device "iPhone 17 (26.5)"
+  # and find the UDID via something inside of `~/.claude/skills/ios-run-common/run-ios.sh` maybe
+  local udid="${1:-2076D815-7024-447A-B089-4B193065580A}"
+
+  echo "Logging iPhone udid: $udid filter: $filter"
+
+  xcrun simctl spawn "$udid" log stream --level debug --predicate 'processImagePath contains "tastytrade"' --style compact \
+    | tee /tmp/tastytrade-iphone-full.log \
+    | grep --line-buffered "$filter" \
+    | bat -pp -l log
 }
 
 # --- ALFRED WORKFLOWS backups ---
