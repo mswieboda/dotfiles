@@ -23,6 +23,9 @@ alias claude='EDITOR="subl --new-window --wait" claude'
 
 # --- MOBILE DEV ---
 
+_iphone_default_device="iPhone 17"
+_android_default_device="Pixel_9a"
+
 _boulangerie_matches() {
   local candidates=(${(f)"$(printf '%s\n' $HOME/dev/boulangerie-workspace*(N:t))"})
   local term
@@ -96,53 +99,132 @@ export PATH="/Applications/IntelliJ IDEA.app/Contents/MacOS:$PATH"
 # }
 
 android-em() {
-  local device="Pixel_9a"
-  local args="${*:-$device}"
+  local args="${*:-$_android_default_device}"
 
-  echo "Launching emulator: $device"
+  echo "Launching emulator: $args"
 
   nohup emulator -avd $args > /dev/null 2>&1 & disown
+}
+
+# resolves the adb serial for a device: "device" for the single connected
+# real device, or an AVD name among currently RUNNING emulators. read-only,
+# does not boot anything (for that, use android-em/android-run)
+_android_resolve_serial() {
+  local target="${1:-$_android_default_device}"
+
+  if [[ "$target" == "device" ]]; then
+    local devices=("${(f)$(adb devices -l | awk 'NR>1 && $1!="" && $0 !~ /emulator-/ {print $1}')}")
+    if [[ ${#devices[@]} -ne 1 ]]; then
+      echo "ERROR: expected exactly one connected real Android device, found ${#devices[@]}:" >&2
+      adb devices -l >&2
+      return 1
+    fi
+    echo "${devices[1]}"
+    return 0
+  fi
+
+  local s name
+  for s in $(adb devices | awk 'NR>1 && $2=="device" {print $1}'); do
+    if [[ "$s" == emulator-* ]]; then
+      name=$(adb -s "$s" emu avd name 2>/dev/null | head -1 | tr -d '\r')
+      [[ "$name" == "$target" ]] && { echo "$s"; return 0; }
+    fi
+  done
+
+  echo "ERROR: no running emulator found named '$target'. Connected devices:" >&2
+  adb devices -l >&2
+  return 1
 }
 
 android-log() {
   local default_filter=">>>"
   local filter="${*:-$default_filter}"
-  local device=$(adb devices | awk '/^emulator-/{print $1; exit}')
+  local serial
+  serial="$(_android_resolve_serial "$_android_default_device")" || return 1
 
-  echo "Logging Android device: $device filter: $filter"
+  echo "Logging Android device: $serial filter: $filter"
 
-  adb -s "$device" logcat --pid=$(adb -s "$device" shell pidof -s com.ig.tastyworks.app) \
+  adb -s "$serial" logcat --pid=$(adb -s "$serial" shell pidof -s com.ig.tastyworks.app) \
     | tee /tmp/tastytrade-android-full.log \
     |  grep --line-buffered "$filter" \
     | bat -pp -l log
 }
 
-# TODO: add similar `android-run()` function to do same as iphone-run
-# local device="Pixel_9a"
-# local args="${*:-$device}"
-alias android-run="~/.claude/skills/android-run/run.sh"
+android-run() {
+  local args="${*:-$_android_default_device}"
+
+  echo "Building and running Android device: $args"
+
+  ~/.claude/skills/android-run/run.sh "$args"
+}
 
 iphone-r-pkgs() {
   xcodebuild -resolvePackageDependencies -project ./ios-trading/app/tastytrade.xcodeproj
 }
 
+# scans installed iOS Simulator runtimes for a bare device name (e.g.
+# "iPhone 17") and prints "<os_version> <udid>" for the newest installed
+# runtime, or nothing (exit 1) if none is found
+_iphone_scan_runtime() {
+  local device_name="$1"
+
+  xcrun simctl list devices available -j | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+target = '''$device_name'''
+best = None
+for runtime, devices in data['devices'].items():
+    if 'iOS' not in runtime:
+        continue
+    ver = runtime.split('iOS-')[-1].replace('-', '.')
+    parts = tuple(int(x) for x in ver.split('.'))
+    for d in devices:
+        if d['name'] == target and d.get('isAvailable'):
+            if best is None or parts > best[0]:
+                best = (parts, ver, d['udid'])
+if best:
+    print(f'{best[1]} {best[2]}')
+"
+}
+
+# prints the UDID of the newest installed simulator runtime for a bare
+# device name (e.g. "iPhone 17"), defaulting to $_iphone_default_device
+iphone-udid() {
+  local device_name="${1:-$_iphone_default_device}"
+  local result="$(_iphone_scan_runtime "$device_name")"
+
+  if [[ -z "$result" ]]; then
+    echo "ERROR: no installed simulator runtime found for '$device_name'" >&2
+    return 1
+  fi
+
+  echo "${result#* }"
+}
+
 iphone-run() {
-  local device="iPhone 17 (26.5)"
-  local args="${*:-$device}"
+  local args="${*:-$_iphone_default_device}"
+  local spec="$args"
 
-  echo "Building and running iPhone from `${pwd}` sim: $args"
+  if [[ "$args" != "device" && "$args" != *" ("* ]]; then
+    local result="$(_iphone_scan_runtime "$args")"
+    if [[ -z "$result" ]]; then
+      echo "ERROR: no installed simulator runtime found for '$args'" >&2
+      return 1
+    fi
+    spec="$args (${result% *})"
+  fi
 
-  ~/.claude/skills/ios-run-common/run-ios.sh "$args"
+  echo "Building and running iPhone from $PWD sim: $spec"
+
+  ~/.claude/skills/ios-run-common/run-ios.sh "$spec"
 }
 
 # filters logs from iPhone (relaunches in sim)
 iphone-log() {
   local default_filter=">>>"
   local filter="${*:-$default_filter}"
-
-  # TODO: add default device "iPhone 17 (26.5)"
-  # and find the UDID via something inside of `~/.claude/skills/ios-run-common/run-ios.sh` maybe
-  local udid="${1:-2076D815-7024-447A-B089-4B193065580A}"
+  local udid
+  udid="$(iphone-udid "$_iphone_default_device")" || return 1
 
   echo "Logging iPhone udid: $udid filter: $filter"
 
