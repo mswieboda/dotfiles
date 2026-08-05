@@ -96,28 +96,56 @@ export PATH="/Applications/IntelliJ IDEA.app/Contents/MacOS:$PATH"
 # }
 
 # filters logs from iPhone (relaunches in sim)
-ios-log() {
-  # TODO: make filter '>>>' if empty
-  local filter="$*"
+iphone-log() {
+  local default_filter=">>>"
+  local filter="${*:-$default_filter}"
+
+  # TODO: add default device "iPhone 17 (26.5)"
+  # and find the UDID via something inside of `~/.claude/skills/ios-run-common/run-ios.sh` maybe
   local udid="${1:-2076D815-7024-447A-B089-4B193065580A}"
+
+  echo "Logging iPhone udid: $udid filter: $filter"
+
   xcrun simctl spawn "$udid" log stream --level debug --predicate 'processImagePath contains "tastytrade"' --style compact \
-    | tee /tmp/tastytrade-ios-full.log \
+    | tee /tmp/tastytrade-iphone-full.log \
     | grep --line-buffered "$filter" \
     | bat -pp -l log
 }
 
-a-run() {
-  emulator -avd Pixel_9a > /dev/null 2>&1 &
+android-em() {
+  local device="Pixel_9a"
+  local args="${*:-$device}"
+
+  echo "Launching emulator: $device"
+
+  nohup emulator -avd $args > /dev/null 2>&1 & disown
 }
 
-a-log() {
-  # TODO: make filter '>>>' if empty
-  local filter="$*"
+android-log() {
+  local default_filter=">>>"
+  local filter="${*:-$default_filter}"
   local device=$(adb devices | awk '/^emulator-/{print $1; exit}')
+
+  echo "Logging Android device: $device filter: $filter"
+
   adb -s "$device" logcat --pid=$(adb -s "$device" shell pidof -s com.ig.tastyworks.app) \
     | tee /tmp/tastytrade-android-full.log \
     |  grep --line-buffered "$filter" \
     | bat -pp -l log
+}
+
+# TODO add similar `android-run()` function to do same as iphone-run
+# local device="Pixel_9a"
+# local args="${*:-$device}"
+alias android-run="~/.claude/skills/android-run/run.sh"
+
+iphone-run() {
+  local device="iPhone 17 (26.5)"
+  local args="${*:-$device}"
+
+  echo "Building and running iPhone from `${pwd}` sim: $args"
+
+  ~/.claude/skills/ios-run-common/run-ios.sh "$args"
 }
 
 # --- ALFRED WORKFLOWS backups ---
