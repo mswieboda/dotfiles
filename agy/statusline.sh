@@ -23,6 +23,7 @@ input=$(cat)
   IFS= read -r PROD
   IFS= read -r VER
   IFS= read -r COLS
+  IFS= read -r INPUT_TOKENS
 } <<<"$(jq -r '[
     (.project.path // .workspace.path // ""),
     (.model.display_name // .model.id // "Gemini 3.5 Flash"),
@@ -30,7 +31,8 @@ input=$(cat)
     (.agent_state // .agentState // .state // .status // "idle"),
     (.product // "antigravity"),
     (.version // "1.0.7"),
-    (.terminal_width // "")
+    (.terminal_width // ""),
+    (.context_window.total_input_tokens // "")
   ] | .[]' <<<"$input" 2>/dev/null)"
 
 # Guard against unparseable input leaving values empty
@@ -95,6 +97,27 @@ FG_BRIGHT_WHITE="${E}[97m"
 
 NUM_COLOR="${FG_BRIGHT_WHITE}${B}"
 
+# Format a token count as e.g. 520, 170.4k, 1.4M
+format_tokens() {
+  local n=$1 tenths
+  case "$n" in
+    ''|*[!0-9]*) format_tokens_str="? tks"; return 0 ;;
+  esac
+
+  if [ "$n" -ge 1000000 ]; then
+    tenths=$(( (n + 50000) / 100000 ))
+    printf -v format_tokens_str "%d.%dM" $((tenths / 10)) $((tenths % 10))
+  elif [ "$n" -ge 1000 ]; then
+    tenths=$(( (n + 50) / 100 ))
+    printf -v format_tokens_str "%d.%dk" $((tenths / 10)) $((tenths % 10))
+  else
+    format_tokens_str="${n}"
+  fi
+}
+
+format_tokens "$INPUT_TOKENS"
+TOK_STR=$format_tokens_str
+
 # Format for display (float with 1 decimal place, e.g. 7.9)
 LC_NUMERIC=C printf -v PCT_FMT "%.1f" "$USED_PCT"
 
@@ -136,14 +159,16 @@ visible_len "$LEFT_LINE1"; len_left1=$visible_len_out
 
 # Calculate length of the right part without the bar itself
 ctx_label="ctx"
+tok_label=" ${NUM_COLOR}${TOK_STR}${R}"
 right1_spacer="  |  "
 
 if [ "$COLS" -lt 60 ]; then
   ctx_label=""
+  tok_label=""
   right1_spacer=" "
 fi
 
-visible_len "${FG_GRAY}${ctx_label}${NUM_COLOR}${PCT_FMT}%${R}${right1_spacer}${FG_CYAN}${MODEL}${R}"
+visible_len "${FG_GRAY}${ctx_label}${R}${tok_label}${NUM_COLOR}${PCT_FMT}%${R}${right1_spacer}${FG_CYAN}${MODEL}${R}"
 len_right1_no_bar=$visible_len_out
 
 TARGET_BAR_LEN=60
@@ -198,7 +223,7 @@ if [ $BAR_LEN -gt 0 ]; then
 fi
 
 # Right part of Row 1: Fine-grain unicode bar, percentage and Cyan model name
-RIGHT_LINE1="${FG_GRAY}${ctx_label}${BAR_COLOR}${BAR}${NUM_COLOR}${PCT_FMT}%${R}${right1_spacer}${FG_CYAN}${MODEL}${R}"
+RIGHT_LINE1="${FG_GRAY}${ctx_label}${R}${tok_label}${BAR_COLOR}${BAR}${NUM_COLOR}${PCT_FMT}%${R}${right1_spacer}${FG_CYAN}${MODEL}${R}"
 
 # True printable length of Line 1's right side, color codes excluded
 visible_len "$RIGHT_LINE1"; len_right1=$visible_len_out
