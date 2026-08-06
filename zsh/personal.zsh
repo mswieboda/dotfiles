@@ -48,3 +48,106 @@ alias agy='EDITOR="subl --new-window --wait" agy'
 # # VCPKG to compile android BDW_GC_VERSION for crystal android app development
 # export VCPKG_ROOT=$HOME/ext_libs/vcpkg
 # export PATH=$VCPKG_ROOT:$PATH
+
+# --- AETHERLUX (ALX) WORKTREE HELPERS ---
+
+_alx_matches() {
+  local candidates=()
+  local item
+  for item in $HOME/code/cpp/alx(N:t) $HOME/code/cpp/alx-wt-*(N:t); do
+    candidates+=("$item")
+  done
+  candidates=(${(u)candidates})
+  local term
+  for term in "$@"; do
+    candidates=(${(f)"$(printf '%s\n' "${candidates[@]}" | grep -i -- "$term")"})
+  done
+  candidates=(${candidates:#})
+  printf '%s\n' "${candidates[@]}"
+}
+
+
+al() {
+  local raw="$(_alx_matches "$@")"
+  if [[ -z "$raw" ]]; then
+    echo "no matches for '$*'" >&2
+    echo "alx"
+    return
+  fi
+  echo "$raw"
+}
+
+az() {
+  if [[ "$*" == "" ]]; then
+    cd "$HOME/code/cpp/alx"
+    return
+  fi
+
+  local raw_matches="$(_alx_matches "$@")"
+  local matches=()
+  if [[ -n "$raw_matches" ]]; then
+    matches=("${(@f)raw_matches}")
+    matches=(${matches:#})
+  fi
+
+  case ${#matches[@]} in
+    0)
+      echo "no matches for '$*', defaulting to main repository:" >&2
+      cd "$HOME/code/cpp/alx"
+      ;;
+    1)
+      if [[ -n "${matches[1]}" && -d "$HOME/code/cpp/${matches[1]}" ]]; then
+        cd "$HOME/code/cpp/${matches[1]}"
+      elif [[ -n "${matches[1]}" && -d "$HOME/code/${matches[1]}" ]]; then
+        cd "$HOME/code/${matches[1]}"
+      else
+        echo "directory not found: '${matches[1]}', defaulting to main repository:" >&2
+        cd "$HOME/code/cpp/alx"
+      fi
+      ;;
+    *)
+      local full_paths=()
+      local m
+      for m in "${matches[@]}"; do
+        if [[ -d "$HOME/code/cpp/$m" ]]; then
+          full_paths+=("$HOME/code/cpp/$m")
+        elif [[ -d "$HOME/code/$m" ]]; then
+          full_paths+=("$HOME/code/$m")
+        fi
+      done
+      if [[ ${#full_paths[@]} -eq 0 ]]; then
+        echo "no valid directories found, defaulting to main repository:" >&2
+        cd "$HOME/code/cpp/alx"
+        return
+      fi
+      local newest
+      newest="$(ls -dt "${full_paths[@]}" | head -1)"
+      echo "multiple matches, picking most recent:" >&2
+      printf '  %s\n' "${matches[@]}" >&2
+      cd "$newest"
+      ;;
+  esac
+}
+
+# requires `fzf`
+azz() {
+  local candidates=()
+  local dir
+  for dir in $HOME/code/cpp/alx(N) $HOME/code/cpp/alx-wt-*(N); do
+    [[ -d "$dir" ]] && candidates+=("$dir")
+  done
+  candidates=(${(u)candidates})
+  local query="$*"
+  local match
+  match="$(printf '%s\n' "${candidates[@]:t}" | fzf --query "$query")"
+  if [[ -n "$match" ]]; then
+    if [[ -d "$HOME/code/cpp/$match" ]]; then
+      cd "$HOME/code/cpp/$match"
+    elif [[ -d "$HOME/code/$match" ]]; then
+      cd "$HOME/code/$match"
+    fi
+  else
+    echo "no selection, defaulting to main repository:" >&2
+    cd "$HOME/code/cpp/alx"
+  fi
+}
