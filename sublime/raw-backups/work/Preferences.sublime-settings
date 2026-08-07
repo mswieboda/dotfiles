@@ -1,0 +1,50 @@
+{
+    "always_show_minimap_viewport": true,
+    // "auto_complete_commit_on_tab": true,
+    "caret_extra_bottom": 3,
+    "caret_extra_top": 3,
+    "caret_extra_width": 3,
+    "caret_style": "phase",
+    "color_scheme": "h4x0r.sublime-color-scheme",
+    "folder_exclude_patterns":
+    [
+        ".git",
+        ".yarn",
+        "node_modules",
+        "dist",
+        "bin",
+        "tmp",
+        "log",
+        // "android",
+        "ios",
+        "build",
+        "builds",
+        ".gradle",
+        ".idea",
+        ".jest",
+        ".jest-cache",
+        ".vscode",
+        "coverage"
+    ],
+    "font_face": "Andale Mono",
+    "font_face_orig_bak": 15,
+    "highlight_line": true,
+    "ignored_packages":
+    [
+        "Vintage",
+    ],
+    "margin": 0,
+    "rulers":
+    [
+        80,
+        120
+    ],
+    "show_full_path": true,
+    "show_navigation_bar": false,
+    "tab_size": 2,
+    "theme": "Adaptive.sublime-theme",
+    "translate_tabs_to_spaces": true,
+    "trim_trailing_white_space_on_save": true,
+    "index_files": true,
+    "font_size": 19,
+}
