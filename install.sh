@@ -25,9 +25,21 @@ missing), then links zshrc, oh-my-zsh theme, git config, gitignore, and Sublime 
 EOF
 }
 
+any_links_created=0
+
 link() {
   local name="$1" src="$2" dest="$3"
+
+  if [[ -L "$dest" ]]; then
+    local current_target
+    current_target="$(readlink "$dest")"
+    if [[ "$current_target" == "$src" ]]; then
+      return 0
+    fi
+  fi
+
   ln -sf "$src" "$dest"
+  any_links_created=1
 
   local src_disp dest_disp
 
@@ -187,6 +199,8 @@ if (( backup_sublime_only )); then
   exit 0
 fi
 
+echo "Linking files into \$HOME..."
+
 link "zshrc" "$DOTFILES_DIR/zsh/loader.zsh" "$HOME/.zshrc"
 link "zsh-theme" "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r.zsh-theme"
 
@@ -248,6 +262,10 @@ if [[ -d "$DOTFILES_DIR/sublime/common/User" || ( -n "$machine" && -d "$DOTFILES
 fi
 
 generate_gitignore "$machine"
+
+if (( ! any_links_created )); then
+  echo "All links already up-to-date."
+fi
 
 echo
 echo "Installed:"
