@@ -2,8 +2,7 @@
 {
   "variables":
   {
-    // "dark_bg": "color(var(--background) blend(white 100%))",
-    "dark_bg": "var(--background)",
+    "dark_bg": "color(var(--background) blend(white 100%))",
     "lime2": "rgb(142, 250, 0)",
     "lime3": "rgb(0, 69, 0)",
   },
@@ -31,6 +30,26 @@
       "class": "sidebar_label",
       "parents": [{"class": "tree_row", "attributes": ["selected"]}],
       "fg": "white",
+    },
+    {
+      "class": "tab_label",
+      "fg": "var(lime2)"
+    },
+    {
+      "class": "tab_label",
+      "settings": {"file_tab_style": ["", "rounded", "square"]},
+      "parents": [
+        {"class": "tab_control", "attributes": ["!selected"]}
+      ],
+      "fg": "var(file_tab_unselected_label_color)"
+    },
+    {
+      "class": "tab_label",
+      "settings": {"file_tab_style": ["", "rounded", "square"]},
+      "parents": [
+        {"class": "tab_control", "attributes": ["!selected", "hover", "file_light"]}
+      ],
+      "fg": "var(file_tab_unselected_light_label_color)"
     },
   ]
 }

@@ -1,10 +1,10 @@
 {
-	"extensions":
-	[
-		".env",
-		"adhoc",
-		"production",
-		"test",
-		"sample",
-	],
+  "extensions":
+  [
+    ".env",
+    "adhoc",
+    "production",
+    "test",
+    "sample",
+  ],
 }

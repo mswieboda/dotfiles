@@ -1,6 +1,6 @@
 // Example machine-specific preferences override for 'personal' machine.
 // To use this, rename to 'Preferences.sublime-settings' in this directory (sublime/personal/User/Preferences.sublime-settings).
 // When present, install.sh will link this file instead of sublime/common/User/Preferences.sublime-settings.
-{
-	"font_size": 21
-}
+// {
+//   "font_size": 21
+// }

@@ -1,16 +1,16 @@
 // Documentation at https://www.sublimetext.com/docs/color_schemes.html
 {
-	"variables":
-	{
-	},
-	"globals":
-	{
-		"background": "var(black)",
-		"line_highlight": "var(blue3)",
-		"selection": "var(blue3)"
-	},
-	"rules":
-	[
+  "variables":
+  {
+  },
+  "globals":
+  {
+    "background": "var(black)",
+    "line_highlight": "var(blue3)",
+    "selection": "var(blue3)"
+  },
+  "rules":
+  [
 
-	]
+  ]
 }
