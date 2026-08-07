@@ -8,9 +8,9 @@
         "black3": "hsl(0, 0%, 11%)",
         "blue": "hsl(190, 81%, 67%)",
         "grey": "hsl(0, 0%, 39%)",
-        "lime": "rgb(0, 255, 0)",
-        "lime2": "rgb(142, 250, 0)",
-        "lime3": "rgb(0, 69, 0)",
+        "green": "rgb(0, 255, 0)",
+        "lime": "rgb(142, 250, 0)",
+        "green2": "rgb(0, 192, 0)",
         "orange": "hsl(32, 98%, 56%)",
         "orange2": "hsl(30, 83%, 34%)",
         "orange3": "hsl(47, 100%, 79%)",
@@ -30,22 +30,22 @@
     {
         "foreground": "var(white3)",
         "background": "var(black2)",
-        "caret": "color(var(lime2) alpha(0.69))",
-        "block_caret": "color(var(lime2) alpha(0.69))",
+        "caret": "color(var(lime) alpha(0.69))",
+        "block_caret": "color(var(lime) alpha(0.69))",
         "invisibles": "color(var(white3) alpha(0.33))",
         "line_highlight": "color(var(black3) alpha(0.69))",
-        "selection": "color(var(lime2) alpha(0.13))",
+        "selection": "color(var(lime) alpha(0.13))",
         // "selection_foreground": "color(var(black2) alpha(0.1))",
-        "selection_border": "var(lime2)",
+        "selection_border": "var(lime)",
         "selection_border_width": "3",
         "selection_corner_style": "round",
         "selection_corner_radius": "7",
         "misspelling": "var(red2)",
         "active_guide": "color(var(orange2) alpha(0.69))",
-        "highlight": "color(var(lime2) alpha(0.5))",
+        "highlight": "color(var(lime) alpha(0.5))",
         "find_highlight_foreground": "var(black)",
-        "find_highlight": "var(lime2)",
-        "find_highlight_border": "var(lime2)",
+        "find_highlight": "var(lime)",
+        "find_highlight_border": "var(lime)",
         "brackets_options": "underline",
         "brackets_foreground": "color(var(white3) alpha(0.65))",
         "bracket_contents_options": "underline",
@@ -62,7 +62,7 @@
         {
             "name": "String",
             "scope": "string",
-            "foreground": "var(lime2)"
+            "foreground": "var(lime)"
         },
         {
             "name": "Number",
@@ -81,7 +81,8 @@
         },
         {
             "name": "Variable",
-            "scope": "variable"
+            "scope": "variable",
+            "foreground": "var(lime)"
         },
         {
             "name": "Keyword",
@@ -112,12 +113,12 @@
         {
             "name": "Entity name",
             "scope": "entity.name - (entity.name.filename | entity.name.section | entity.name.tag | entity.name.label)",
-            "foreground": "var(yellow2)"
+            "foreground": "var(lime)"
         },
         {
             "name": "Inherited class",
             "scope": "entity.other.inherited-class",
-            "foreground": "var(yellow2)",
+            "foreground": "var(blue)",
             "font_style": "italic underline"
         },
         {
@@ -140,22 +141,22 @@
         {
             "name": "Tag attribute",
             "scope": "entity.other.attribute-name",
-            "foreground": "var(yellow2)"
+            "foreground": "var(lime)"
         },
         {
             "name": "Function call",
             "scope": "variable.function, variable.annotation",
-            "foreground": "var(blue)"
+            "foreground": "var(lime)"
         },
         {
             "name": "Library function",
             "scope": "support.function, support.macro",
-            "foreground": "var(blue)"
+            "foreground": "var(lime)"
         },
         {
             "name": "Library constant",
             "scope": "support.constant",
-            "foreground": "var(blue)"
+            "foreground": "var(lime)"
         },
         {
             "name": "Library class/type",
@@ -165,7 +166,8 @@
         },
         {
             "name": "Library variable",
-            "scope": "support.other.variable"
+            "scope": "support.other.variable",
+            "foreground": "var(blue)"
         },
         {
             "name": "Invalid",
@@ -182,7 +184,7 @@
         {
             "name": "JSON String",
             "scope": "meta.structure.dictionary.json string.quoted.double.json",
-            "foreground": "var(yellow3)"
+            "foreground": "var(lime)"
         },
         {
             "name": "YAML String",
@@ -272,7 +274,7 @@
         {
             "name": "diff.inserted",
             "scope": "markup.inserted",
-            "foreground": "var(yellow2)"
+            "foreground": "var(lime)"
         },
         {
             "name": "diff.changed",

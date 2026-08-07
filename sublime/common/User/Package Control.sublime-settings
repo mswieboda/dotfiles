@@ -5,15 +5,32 @@
   ],
   "installed_packages":
   [
+    "Babel",
     "CMake",
     "Crystal",
+    "DashDoc",
+    "Decent Swift Syntax",
+    "Git",
+    "Git Commit Message Syntax",
+    "Gofmt",
+    "HTML-CSS-JS Prettify",
     "INI",
+    "JsFormat",
     "Kotlin",
+    "Makefile Plus",
     "MarkdownPreview",
     "Package Control",
+    "PackageResourceViewer",
     "Pretty JSON",
     "Sass",
     "Shader Syntax (GLSL HLSL Cg)",
     "SideBarEnhancements",
+    "SortBy",
+    "Svelte",
+    "TypeScriptSyntax"
   ],
+  "repositories":
+  [
+    "https://github.com/braver/TypeScriptSyntax.git"
+  ]
 }

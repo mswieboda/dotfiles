@@ -218,20 +218,33 @@ if [[ -d "$DOTFILES_DIR/ghostty" ]]; then
   fi
 fi
 
-if [[ -d "$DOTFILES_DIR/sublime/common/User" ]]; then
+if [[ -d "$DOTFILES_DIR/sublime/common/User" || ( -n "$machine" && -d "$DOTFILES_DIR/sublime/$machine/User" ) ]]; then
   st_user_dir="$HOME/Library/Application Support/Sublime Text/Packages/User"
   mkdir -p "$st_user_dir"
-  for file in "$DOTFILES_DIR/sublime/common/User"/*; do
-    if [[ -f "$file" ]]; then
-      filename="$(basename "$file")"
-      machine_override="$DOTFILES_DIR/sublime/$machine/User/$filename"
-      if [[ -n "$machine" && -f "$machine_override" ]]; then
-        link "sublime-user ($filename [$machine override])" "$machine_override" "$st_user_dir/$filename"
-      else
-        link "sublime-user ($filename)" "$file" "$st_user_dir/$filename"
+  if [[ -d "$DOTFILES_DIR/sublime/common/User" ]]; then
+    for file in "$DOTFILES_DIR/sublime/common/User"/*; do
+      if [[ -f "$file" ]]; then
+        filename="$(basename "$file")"
+        machine_override="$DOTFILES_DIR/sublime/$machine/User/$filename"
+        if [[ -n "$machine" && -f "$machine_override" ]]; then
+          link "sublime-user ($filename [$machine override])" "$machine_override" "$st_user_dir/$filename"
+        else
+          link "sublime-user ($filename)" "$file" "$st_user_dir/$filename"
+        fi
       fi
-    fi
-  done
+    done
+  fi
+
+  if [[ -n "$machine" && -d "$DOTFILES_DIR/sublime/$machine/User" ]]; then
+    for file in "$DOTFILES_DIR/sublime/$machine/User"/*; do
+      if [[ -f "$file" ]]; then
+        filename="$(basename "$file")"
+        if [[ ! -f "$DOTFILES_DIR/sublime/common/User/$filename" && "$filename" != *.example.* ]]; then
+          link "sublime-user ($filename [$machine-only])" "$file" "$st_user_dir/$filename"
+        fi
+      fi
+    done
+  fi
 fi
 
 generate_gitignore "$machine"
