@@ -181,7 +181,7 @@ if (( backup_sublime_only )); then
   backup_dir="$DOTFILES_DIR/sublime/raw-backups/$machine"
   mkdir -p "$backup_dir"
   echo "Backing up Sublime Text 4 configs from '$st_user_dir' to '$backup_dir'..."
-  rsync -av --exclude="*.sublime-workspace" --exclude="Session.sublime_session" "$st_user_dir/" "$backup_dir/"
+  rsync -avL --exclude="*.sublime-workspace" --exclude="Session.sublime_session" "$st_user_dir/" "$backup_dir/"
   echo
   echo "Sublime Text 4 raw backup complete ($machine)."
   exit 0
