@@ -1,0 +1,36 @@
+// Documentation at https://www.sublimetext.com/docs/themes.html
+{
+  "variables":
+  {
+    // "dark_bg": "color(var(--background) blend(white 100%))",
+    "dark_bg": "var(--background)",
+    "lime2": "rgb(142, 250, 0)",
+    "lime3": "rgb(0, 69, 0)",
+  },
+  "rules":
+  [
+    {
+      "class": "tree_row",
+      "attributes": ["!hover"],
+      "layer0.opacity": 0.0,
+    },
+    {
+      "class": "tree_row",
+      "attributes": ["selectable", "hover"],
+      // "layer0.tint": "color(white a(0.06))",
+      "layer0.tint": "var(lime2)",
+      "layer0.opacity": 0.3
+    },
+    {
+      "class": "sidebar_label",
+      "fg": "var(lime2)",
+      "font.face": "var(font_face)",
+      "font.size": "var(font_size)"
+    },
+    {
+      "class": "sidebar_label",
+      "parents": [{"class": "tree_row", "attributes": ["selected"]}],
+      "fg": "white",
+    },
+  ]
+}

@@ -1,0 +1,19 @@
+{
+	"bootstrapped": true,
+	"in_process_packages":
+	[
+	],
+	"installed_packages":
+	[
+		"CMake",
+		"Crystal",
+		"INI",
+		"Kotlin",
+		"MarkdownPreview",
+		"Package Control",
+		"Pretty JSON",
+		"Sass",
+		"Shader Syntax (GLSL HLSL Cg)",
+		"SideBarEnhancements",
+	],
+}

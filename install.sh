@@ -12,16 +12,16 @@ show_help() {
 Usage: ./install.sh [options]
 
 Options:
-  -m, --machine <name>  Use <name> as the machine, skipping the interactive prompt. Writes
-                         ~/.dotfiles.machine and links git/<name>.gitconfig / merges
-                         git/<name>.gitignore, same as typing <name> at the prompt.
+  -m, --machine <name>  Use <name> as the machine. Writes ~/.dotfiles.machine and links
+                         machine-specific configs.
+      --backup-sublime   Back up current Sublime Text 4 user configs to
+                         sublime/raw-backups/<machine>/ and exit cleanly.
       --gitignore        Rebuild ~/.gitignore only, from git/common.gitignore plus whatever
-                         machine is already in ~/.dotfiles.machine (if that file exists) —
-                         skips everything else. Not combinable with -m/--machine.
+                         machine is already in ~/.dotfiles.machine — skips everything else.
   -h, --help             Show this help and exit.
 
-With no options, prompts interactively for a machine name, then links zshrc, oh-my-zsh theme,
-git config, and git ignore into $HOME.
+With no options, uses the machine saved in ~/.dotfiles.machine (or prompts interactively if
+missing), then links zshrc, oh-my-zsh theme, git config, gitignore, and Sublime Text 4 configs.
 EOF
 }
 
@@ -74,6 +74,7 @@ generate_gitignore() {
 machine_arg=""
 machine_flag_given=0
 rebuild_gitignore_only=0
+backup_sublime_only=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -87,6 +88,10 @@ while [[ $# -gt 0 ]]; do
       machine_arg="$2"
       machine_flag_given=1
       shift 2
+      ;;
+    --backup-sublime)
+      backup_sublime_only=1
+      shift
       ;;
     --gitignore)
       rebuild_gitignore_only=1
@@ -122,55 +127,69 @@ if (( machine_flag_given )); then
   fi
 fi
 
-# --- fast path: rebuild ~/.gitignore only, using the already-persisted machine ---
-if (( rebuild_gitignore_only )); then
-  machine=""
-  if [[ -f "$HOME/.dotfiles.machine" ]]; then
-    machine="$(<"$HOME/.dotfiles.machine")"
-    machine="${machine#"${machine%%[![:space:]]*}"}"  # ltrim
-    machine="${machine%"${machine##*[![:space:]]}"}"  # rtrim
-  fi
-  generate_gitignore "$machine"
-  exit 0
-fi
-
-# --- optional machine config ---
+# --- resolve machine identity ---
+machine=""
 if (( machine_flag_given )); then
   machine="$machine_arg"
   echo
   echo "Using machine '$machine' (from -m/--machine)"
   echo
-else
+elif [[ -f "$HOME/.dotfiles.machine" ]]; then
+  machine="$(<"$HOME/.dotfiles.machine")"
+  machine="${machine#"${machine%%[![:space:]]*}"}"  # ltrim
+  machine="${machine%"${machine##*[![:space:]]}"}"  # rtrim
+  if [[ -n "$machine" ]]; then
+    echo
+    echo "Using machine '$machine' (from ~/.dotfiles.machine)"
+    echo
+  fi
+fi
+
+if [[ -z "$machine" ]]; then
   echo
   echo "Enter machine name to load (~/.dotfiles.machine, e.g. work/personal/dev)"
   read -r "REPLY?or leave blank for none: "
   echo
   machine="$REPLY"
+  machine="${machine#"${machine%%[![:space:]]*}"}"  # ltrim
+  machine="${machine%"${machine##*[![:space:]]}"}"  # rtrim
 fi
-
-# trim leading/trailing whitespace (includes newlines)
-machine="${machine#"${machine%%[![:space:]]*}"}"  # ltrim
-machine="${machine%"${machine##*[![:space:]]}"}"  # rtrim
 
 if [[ -n "$machine" && $machine != "loader" && $machine != "common" ]]; then
   echo "$machine" > "$HOME/.dotfiles.machine"
   echo "Wrote machine '$machine' to ~/.dotfiles.machine"
   echo
-else
-  echo "No machine provided, not creating ~/.dotfiles.machine"
+fi
+
+# --- fast path: rebuild ~/.gitignore only ---
+if (( rebuild_gitignore_only )); then
+  generate_gitignore "$machine"
+  exit 0
+fi
+
+# --- fast path: backup Sublime Text 4 settings and exit cleanly ---
+if (( backup_sublime_only )); then
+  if [[ -z "$machine" ]]; then
+    echo "Error: cannot backup Sublime Text settings without a machine name." >&2
+    exit 1
+  fi
+  st_user_dir="$HOME/Library/Application Support/Sublime Text/Packages/User"
+  if [[ ! -d "$st_user_dir" ]]; then
+    echo "Error: Sublime Text User directory not found at '$st_user_dir'" >&2
+    exit 1
+  fi
+  backup_dir="$DOTFILES_DIR/sublime/raw-backups/$machine"
+  mkdir -p "$backup_dir"
+  echo "Backing up Sublime Text 4 configs from '$st_user_dir' to '$backup_dir'..."
+  rsync -av --exclude="*.sublime-workspace" --exclude="Session.sublime_session" "$st_user_dir/" "$backup_dir/"
   echo
+  echo "Sublime Text 4 raw backup complete ($machine)."
+  exit 0
 fi
 
 link "zshrc" "$DOTFILES_DIR/zsh/loader.zsh" "$HOME/.zshrc"
 link "zsh-theme" "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_DIR/h4x0r.zsh-theme"
 
-# ~/.gitconfig -> git/common.gitconfig (this repo). common.gitconfig itself [include]s two
-# more layers on top, both optional and both resolved by git itself, not by install.sh:
-#   ~/.gitconfig.machine — tracked git/<machine>.gitconfig, symlinked further below once a
-#                          machine is chosen; safe to leave missing, git skips absent includes
-#   ~/.gitconfig.local   — untracked, never created by this script; make it yourself (e.g.
-#                          `touch ~/.gitconfig.local`) to override anything above — [user] email,
-#                          tokens, whatever — since it's included last and git's later values win
 link "gitconfig" "$DOTFILES_DIR/git/common.gitconfig" "$HOME/.gitconfig"
 
 if [[ -n "$machine" && -f "$DOTFILES_DIR/git/$machine.gitconfig" ]]; then
@@ -199,11 +218,27 @@ if [[ -d "$DOTFILES_DIR/ghostty" ]]; then
   fi
 fi
 
+if [[ -d "$DOTFILES_DIR/sublime/common/User" ]]; then
+  st_user_dir="$HOME/Library/Application Support/Sublime Text/Packages/User"
+  mkdir -p "$st_user_dir"
+  for file in "$DOTFILES_DIR/sublime/common/User"/*; do
+    if [[ -f "$file" ]]; then
+      filename="$(basename "$file")"
+      machine_override="$DOTFILES_DIR/sublime/$machine/User/$filename"
+      if [[ -n "$machine" && -f "$machine_override" ]]; then
+        link "sublime-user ($filename [$machine override])" "$machine_override" "$st_user_dir/$filename"
+      else
+        link "sublime-user ($filename)" "$file" "$st_user_dir/$filename"
+      fi
+    fi
+  done
+fi
+
 generate_gitignore "$machine"
 
 echo
 echo "Installed:"
-echo "  zshrc, oh-my-zsh theme, global git config."
+echo "  zshrc, oh-my-zsh theme, global git config, Sublime Text 4 user configs."
 
 echo
 echo "NOTES:"
@@ -213,6 +248,9 @@ echo "    it's [include]d last by ~/.gitconfig, so it can override everything el
 echo
 echo "  Rebuild ~/.gitignore via './install.sh --gitignore' any time (doesn't reinstall everything)"
 echo "    after editing git/common.gitignore or git/<machine>.gitignore"
+
+echo
+echo "  Back up Sublime Text 4 raw configs via './install.sh --backup-sublime' anytime."
 
 echo
 echo "Apply ~/.zshrc:"
