@@ -186,6 +186,19 @@ if command -v claude >/dev/null 2>&1 || [[ -d "$HOME/.claude" ]]; then
   link "claude-statusline" "$DOTFILES_DIR/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 fi
 
+if [[ -d "$DOTFILES_DIR/ghostty" ]]; then
+  mkdir -p "$HOME/.config/ghostty"
+  link "ghostty-config" "$DOTFILES_DIR/ghostty/config.ghostty" "$HOME/.config/ghostty/config.ghostty"
+  if [[ -d "$DOTFILES_DIR/ghostty/shaders" ]]; then
+    mkdir -p "$HOME/.config/ghostty/shaders"
+    for shader in "$DOTFILES_DIR/ghostty/shaders"/*; do
+      if [[ -f "$shader" ]]; then
+        link "ghostty-shader ($(basename "$shader"))" "$shader" "$HOME/.config/ghostty/shaders/$(basename "$shader")"
+      fi
+    done
+  fi
+fi
+
 generate_gitignore "$machine"
 
 echo

@@ -1,0 +1,56 @@
+# Theme
+theme = Homebrew
+# theme = Dark+
+
+# Font
+font-family = Monaco
+font-size = 16
+
+# Colors
+background = 000000
+foreground = 00ff00
+
+# Window size
+window-width = 96
+window-height = 32
+
+# Cursor
+cursor-style = block
+adjust-cursor-thickness = 24
+
+# Selection
+selection-background = cell-foreground
+selection-foreground = cell-background
+
+# Split divider (like the tiny border) color
+split-divider-color = 006600
+
+# Unfocused window + unfocused splits, dimming via custom shader
+custom-shader = ~/.config/ghostty/shaders/unfocused-dim.glsl
+custom-shader-animation = false
+
+# Split and Unfocused (87% opacity, #FFFFFF white fill)
+# but it actually comes from the custom-shader above,
+# which applies to unfocused splits, and unfocused windows
+unfocused-split-opacity = 1.0
+unfocused-split-fill = 000000
+
+# Search
+search-background = 00ff00
+
+# Window
+confirm-close-surface = false
+window-padding-x = 8
+window-padding-y = 8
+window-padding-balance = true
+# window-decoration = none
+macos-titlebar-style = transparent
+
+# Scrollback
+scrollback-limit = 10000000
+
+# Copy / Clipboard
+copy-on-select = clipboard
+
+# Option as Alt to use Option + Arrows to move with words
+macos-option-as-alt = true

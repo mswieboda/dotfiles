@@ -35,6 +35,10 @@ test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell
 # --- EDITOR ---
 export EDITOR=vim
 
+# Ghostty config editing alias
+alias ghostty-config-edit='subl "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config.ghostty"'
+alias gconfig='ghostty-config-edit'
+
 # --- DIR ENV ---
 eval "$(direnv hook zsh)"
 
