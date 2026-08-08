@@ -57,7 +57,7 @@ function collapse_pwd {
 # ~35ms. `git status` failing is itself the "not a repo" signal.
 git_info() {
   local status_output
-  status_output=$(__git_prompt_git status --porcelain=v2 --branch 2>/dev/null) || return 0
+  status_output=$(GIT_OPTIONAL_LOCKS=0 __git_prompt_git status --porcelain=v2 --branch 2>/dev/null) || return 0
 
   local red="%F{red}"
   local green="%F{green}"
@@ -87,8 +87,8 @@ git_info() {
   # Detached HEAD reports "(detached)" as the branch name - only then do we
   # pay for the extra call to name it by tag, else short sha
   if [[ "$ref" == "(detached)" ]]; then
-    ref=$(__git_prompt_git describe --tags --exact-match HEAD 2>/dev/null) \
-      || ref=$(__git_prompt_git rev-parse --short HEAD 2>/dev/null) \
+    ref=$(GIT_OPTIONAL_LOCKS=0 __git_prompt_git describe --tags --exact-match HEAD 2>/dev/null) \
+      || ref=$(GIT_OPTIONAL_LOCKS=0 __git_prompt_git rev-parse --short HEAD 2>/dev/null) \
       || ref=""
   fi
   [[ -z "$ref" ]] && return 0

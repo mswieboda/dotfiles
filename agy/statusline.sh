@@ -25,7 +25,7 @@ input=$(cat)
   IFS= read -r COLS
   IFS= read -r INPUT_TOKENS
 } <<<"$(jq -r '[
-    (.project.path // .workspace.path // ""),
+    (.project.path // .workspace.project_root // .workspace.path // .workspace.current_dir // .cwd // ""),
     (.model.display_name // .model.id // "Gemini 3.5 Flash"),
     ((.context_window.used_percentage // 0) | if . > 0 and . <= 1 then . * 100 else . end),
     (.agent_state // .agentState // .state // .status // "idle"),
@@ -54,8 +54,8 @@ fi
 # the theme runs), the fallback prompt and visible_len are shared with
 # claude/statusline.sh. Located relative to this script (no fork) so a
 # surprising $HOME cannot silently blank out row 2.
-SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/lib/statusline-prompt.sh"
-[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/lib/statusline-prompt.sh"
+SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/shared/statusline-prompt.sh"
+[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/shared/statusline-prompt.sh"
 source "$SL_LIB"
 
 resolve_active_theme

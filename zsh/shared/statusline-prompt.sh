@@ -84,9 +84,14 @@ render_zsh_theme_prompt() {
   local columns="$3"
 
   (
+    unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+    export GIT_OPTIONAL_LOCKS=0
+
     cd "$target_dir" 2>/dev/null || return 1
     [ -n "$columns" ] && export COLUMNS="$columns"
     zsh -c '
+      export GIT_OPTIONAL_LOCKS=0
+      unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
       setopt prompt_subst
       autoload -Uz colors && colors
       __git_prompt_git() { git "$@"; }
@@ -107,8 +112,8 @@ render_zsh_theme_prompt() {
 # ---------------------------------------------------------------------------
 # render_fallback_prompt <cwd>
 #
-# Minimal "<path> <branch X>" line for when the theme render fails. Two git
-# calls, so only reached on that failure path.
+# Minimal "<path> <branch X>" line for when the theme render fails. Lock-safe
+# and properly cd's into <cwd>.
 # ---------------------------------------------------------------------------
 render_fallback_prompt() {
   local cwd="$1"
@@ -120,9 +125,20 @@ render_fallback_prompt() {
   local cwd_display=${cwd/#$HOME/$tilde}
 
   local branch vcs
-  branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+  branch=$( (
+    unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+    export GIT_OPTIONAL_LOCKS=0
+    cd "$cwd" 2>/dev/null && git rev-parse --abbrev-ref HEAD 2>/dev/null
+  ) )
+
   if [ -n "$branch" ]; then
-    if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
+    local is_dirty
+    is_dirty=$( (
+      unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+      export GIT_OPTIONAL_LOCKS=0
+      cd "$cwd" 2>/dev/null && git status --porcelain 2>/dev/null
+    ) )
+    if [ -n "$is_dirty" ]; then
       vcs=" ${grey}<${reset}${green}${branch}${reset} ${redb}X${reset}${grey}>${reset}"
     else
       vcs=" ${grey}<${reset}${green}${branch}${reset}${grey}>${reset}"

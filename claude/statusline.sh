@@ -18,7 +18,7 @@ input=$(cat)
   IFS= read -r total_cost
   IFS= read -r input_tokens
 } <<<"$(jq -r '[
-    (.workspace.current_dir // .cwd // .project.path // ""),
+    (.project.path // .workspace.project_root // .workspace.path // .workspace.current_dir // .cwd // ""),
     (.model.display_name // "Unknown"),
     (.effort.level // ""),
     (.context_window.used_percentage // 0),
@@ -43,8 +43,8 @@ fi
 # Theme resolution, theme render and the fallback prompt are shared with
 # agy/statusline.sh. Located relative to this script (no fork) so a surprising
 # $HOME cannot silently turn the whole prompt line into a blank.
-SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/lib/statusline-prompt.sh"
-[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/lib/statusline-prompt.sh"
+SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/shared/statusline-prompt.sh"
+[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/shared/statusline-prompt.sh"
 source "$SL_LIB"
 
 resolve_active_theme
