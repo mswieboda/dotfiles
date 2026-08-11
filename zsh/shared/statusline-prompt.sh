@@ -69,6 +69,14 @@ theme_render_columns() {
   fi
 }
 
+# NOTE (2026-08-11): core.fsmonitor + core.untrackedcache are on globally
+# (~/.machine.gitconfig) to speed up `git status` on large monorepos (~1.1s ->
+# ~0.2s on work laptop). If lock-related errors reappear below, suspect
+# fsmonitor's background `fsmonitor--daemon` first (the GIT_* unsets exist to
+# avoid those) - not untrackedcache, which has no background process.
+#   git config --get core.fsmonitor; ps aux | grep fsmonitor--daemon
+#   git config --unset core.fsmonitor   # per-repo disable
+
 # ---------------------------------------------------------------------------
 # render_zsh_theme_prompt <dir> <theme-name> [columns]
 #

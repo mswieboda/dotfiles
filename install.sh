@@ -207,7 +207,7 @@ link "zsh-theme" "$DOTFILES_DIR/zsh/oh-my-zsh/themes/h4x0r.zsh-theme" "$THEMES_D
 link "gitconfig" "$DOTFILES_DIR/git/common.gitconfig" "$HOME/.gitconfig"
 
 if [[ -n "$machine" && -f "$DOTFILES_DIR/git/$machine.gitconfig" ]]; then
-  link "gitconfig ($machine)" "$DOTFILES_DIR/git/$machine.gitconfig" "$HOME/.gitconfig.machine"
+  link "gitconfig ($machine)" "$DOTFILES_DIR/git/$machine.gitconfig" "$HOME/.machine.gitconfig"
 fi
 
 if command -v agy >/dev/null 2>&1 && [[ -d "$HOME/.gemini/antigravity-cli" ]]; then
@@ -273,7 +273,7 @@ echo "  zshrc, oh-my-zsh theme, global git config, Sublime Text 4 user configs."
 
 echo
 echo "NOTES:"
-echo "  For gitconfig machine-only tokens/secrets/overrides create ~/.gitconfig.local (never committed)"
+echo "  For gitconfig machine-only tokens/secrets/overrides create ~/.local.gitconfig (never committed)"
 echo "    it's [include]d last by ~/.gitconfig, so it can override everything else."
 
 echo

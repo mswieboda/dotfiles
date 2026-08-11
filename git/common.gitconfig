@@ -54,13 +54,13 @@
   rebase-cherry-pick = !~/dev/git-scripts/git-rebase-cherry-pick
   latest-tag = describe --tags --abbrev=0
 
-# --- machine-specific overrides (tracked, selected via ~/.gitconfig.machine symlink) ---
+# --- machine-specific overrides (tracked, selected via ~/.machine.gitconfig symlink) ---
 [include]
-  path = ~/.gitconfig.machine
+  path = ~/.machine.gitconfig
 
 # --- untracked local overrides (secrets, never committed) ---
 [include]
-  path = ~/.gitconfig.local
+  path = ~/.local.gitconfig
 
 [pager]
   branch = false

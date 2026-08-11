@@ -55,6 +55,9 @@ function collapse_pwd {
 # git invocation costs ~30ms on macOS regardless of the work it does - process
 # spawn dominates - so folding four into one takes the prompt from ~130ms to
 # ~35ms. `git status` failing is itself the "not a repo" signal.
+#
+# If lock-related errors show up here too, see the fsmonitor/untrackedcache
+# note in zsh/shared/statusline-prompt.sh before re-debugging from scratch.
 git_info() {
   local status_output
   status_output=$(GIT_OPTIONAL_LOCKS=0 __git_prompt_git status --porcelain=v2 --branch 2>/dev/null) || return 0

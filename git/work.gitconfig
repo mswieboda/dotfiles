@@ -1,9 +1,14 @@
 # ~/dotfiles/git/work.gitconfig — work-machine-only git config overrides
-# loaded via ~/.gitconfig.machine (symlinked by install.sh), included by common.gitconfig
-# before ~/.gitconfig.local — secrets/tokens do NOT live here, see ~/.gitconfig.local
+# loaded via ~/.machine.gitconfig (symlinked by install.sh), included by common.gitconfig
+# before ~/.local.gitconfig — secrets/tokens do NOT live here, see ~/.local.gitconfig
 
 # [user]
 #   email = you@work-example.com
 
 # [core]
 #   sshCommand = ssh -i ~/.ssh/work_id_ed25519
+
+[core]
+  # fsmonitor and untrackedcache for quicker git status
+  fsmonitor = true
+  untrackedcache = true

@@ -14,7 +14,7 @@ zsh/
     └── themes/
         └── h4x0r.zsh-theme  # custom oh-my-zsh prompt theme
 git/
-├── common.gitconfig    # shared git aliases/settings; [include]s ~/.gitconfig.machine, then ~/.gitconfig.local
+├── common.gitconfig    # shared git aliases/settings; [include]s ~/.machine.gitconfig, then ~/.local.gitconfig
 ├── work.gitconfig      # work-machine-only git config overrides (tracked)
 ├── personal.gitconfig  # personal-machine-only git config overrides (tracked)
 ├── common.gitignore    # shared global ignore patterns
@@ -37,13 +37,13 @@ Untracked, machine-local files, none ever committed:
   and `sublime/<machine>/User/` overrides get pulled in.
 - `~/.zshrc.local` — secrets/tokens and any other per-machine overrides. Sourced *last*, after
   everything else, so it can override anything set by `common.zsh`/`work.zsh`/`personal.zsh`.
-- `~/.gitconfig.machine` — symlink to `git/<machine>.gitconfig`, created by `install.sh` from
+- `~/.machine.gitconfig` — symlink to `git/<machine>.gitconfig`, created by `install.sh` from
   `~/.dotfiles.machine`. Included by `common.gitconfig` via git's native `[include]`.
-- `~/.gitconfig.local` — secrets/identity overrides (e.g. work email). `[include]`d *last*, after
+- `~/.local.gitconfig` — secrets/identity overrides (e.g. work email). `[include]`d *last*, after
   the machine tier, so it wins over everything — the git-config equivalent of `~/.zshrc.local`.
 
-Git config layers natively via `[include]`: `common.gitconfig` → `~/.gitconfig.machine` (tracked
-machine file) → `~/.gitconfig.local` (untracked, wins). Gitignore has no include mechanism, so the
+Git config layers natively via `[include]`: `common.gitconfig` → `~/.machine.gitconfig` (tracked
+machine file) → `~/.local.gitconfig` (untracked, wins). Gitignore has no include mechanism, so the
 machine tier is generated instead: `install.sh` concatenates `git/common.gitignore` +
 `git/<machine>.gitignore` into `git/_generated.gitignore` (gitignored, never committed) and
 symlinks that to `~/.gitignore`. Run `./install.sh --gitignore` to rebuild just that file after
