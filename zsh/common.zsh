@@ -63,10 +63,10 @@ git_diff_untracked() {
   done
 }
 alias gdut='git_diff_untracked'
-alias gdu='git diff --staged'
 alias gl='git log --graph --pretty=format:"%C(auto)%h %s %C(auto)%d"'
 alias gpl='git pull'
 alias gs='git status'
+
 # run any git command with delta side-by-side disabled (unified view) for easy copying
 gud() {
   if (( $# == 0 )); then
