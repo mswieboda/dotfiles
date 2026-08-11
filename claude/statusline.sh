@@ -40,29 +40,6 @@ if [ -z "$CWD" ]; then
   CWD=$(pwd)
 fi
 
-# Theme resolution, theme render and the fallback prompt are shared with
-# agy/statusline.sh. Located relative to this script (no fork) so a surprising
-# $HOME cannot silently turn the whole prompt line into a blank.
-SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/shared/statusline-prompt.sh"
-[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/shared/statusline-prompt.sh"
-source "$SL_LIB"
-
-resolve_active_theme
-
-# Render Zsh theme prompt line for the current workspace directory.
-#
-# No width hint is passed: Claude Code's payload carries no terminal width, so
-# there is nothing honest to hand over and the theme renders at its minimum
-# segment lengths (as it always has here). If a width ever appears in the
-# payload, feed it through theme_render_columns and pass the result as $3.
-ZSH_THEME_PROMPT=$(render_zsh_theme_prompt "$CWD" "$ACTIVE_THEME")
-
-if [ -n "$ZSH_THEME_PROMPT" ]; then
-  CLAUDE_ZSH_PROMPT="${ZSH_THEME_PROMPT}"
-else
-  CLAUDE_ZSH_PROMPT=$(render_fallback_prompt "$CWD")
-fi
-
 # Round cost to 3 decimal places, context percentages to whole numbers.
 # printf -v assigns in place, avoiding a subshell per value.
 printf -v total_cost "%.3f" "$total_cost"
@@ -108,7 +85,8 @@ format_tokens() {
 # These are the current context window's totals, not cumulative session usage
 format_tokens "$input_tokens";  input_str=$format_tokens_str
 
-# Colors (real escape bytes, so they can also be substituted into theme output)
+# Colors (real escape bytes, so DEFAULT can also be handed to the shared git
+# segment below as its "reset" target - see the call further down)
 E=$'\033'
 RESET="${E}[0m"
 DEFAULT="${E}[38;2;0;255;0m"  # #00ff00 - default terminal foreground
@@ -124,11 +102,26 @@ DARK_RED="${E}[38;5;124m"
 PURPLE="${E}[38;5;129m"
 DARK_PURPLE="${E}[38;5;54m"
 
-# Sequences the Zsh theme emits to hand color back to the terminal default.
-# Claude Code renders unstyled status line text in its own dim grey, so these
-# get swapped for DEFAULT below.
-FG_DEFAULT="${E}[39m"   # ANSI "default foreground" (Zsh %f)
-RESET_ALL="${E}[00m"    # Zsh $reset_color
+# collapse_pwd/git_prompt_ansi_segment are canonical, shared with
+# agy/statusline.sh and with h4x0r.zsh-theme's own interactive prompt (the
+# zsh theme renders through the sibling git_prompt_zsh_segment in the same
+# file instead - same state/color/glyph decisions, zsh's own color syntax).
+# Located relative to this script (no fork) so a surprising $HOME cannot
+# silently blank the line.
+SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/shared/prompt-segments.sh"
+[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/shared/prompt-segments.sh"
+source "$SL_LIB"
+
+# No width hint: Claude Code's payload carries no terminal width, so there is
+# nothing honest to hand over. COLUMNS=0 deliberately reproduces the
+# "clamp every segment to its minimum" rendering this has always shown
+# (previously an incidental side effect of a tty-less `zsh -c`; now explicit).
+COLUMNS=0
+collapsed_pwd=$(collapse_pwd "$CWD")
+git_segment=$(git_prompt_ansi_segment "$CWD" "$DEFAULT")
+
+CLAUDE_PROMPT_LINE="$collapsed_pwd"
+[ -n "$git_segment" ] && CLAUDE_PROMPT_LINE="${CLAUDE_PROMPT_LINE} ${git_segment}"
 
 # Color code context usage based on percentage
 if [ "$context_used" -lt 50 ]; then
@@ -158,16 +151,8 @@ if [ -n "$effort_icon" ]; then
   effort_segment="${DEFAULT} (${effort_color}${effort_icon} ${effort_level}${RESET}${DEFAULT})"
 fi
 
-# Repaint the prompt line's uncolored/reset text in DEFAULT instead of letting
-# it fall back to Claude's grey (collapse_pwd emits no color of its own).
-# RESET is swapped too so the fallback prompt, which resets after each segment,
-# gets the same treatment as the theme's.
-zsh_prompt="${CLAUDE_ZSH_PROMPT//"$FG_DEFAULT"/$DEFAULT}"
-zsh_prompt="${zsh_prompt//"$RESET_ALL"/$DEFAULT}"
-zsh_prompt="${zsh_prompt//"$RESET"/$DEFAULT}"
-
 # Build status line with original content, then Claude info on new line
-echo -e "${DEFAULT}${zsh_prompt}${RESET}"
+echo -e "${DEFAULT}${CLAUDE_PROMPT_LINE}${RESET}"
 echo -ne "${CYAN}${model}${RESET}${effort_segment}"
 echo -ne "${DEFAULT} - ${context_color}${context_used}% u${RESET}"
 echo -ne "${DEFAULT} | ${GREY}${context_remaining}% r${RESET}"

@@ -50,15 +50,15 @@ if [ -z "$COLS" ] || [ "$COLS" = "null" ]; then
 fi
 [ -z "$COLS" ] && COLS=80
 
-# Theme resolution, theme render (~31ms, almost entirely the one `git status`
-# the theme runs), the fallback prompt and visible_len are shared with
-# claude/statusline.sh. Located relative to this script (no fork) so a
-# surprising $HOME cannot silently blank out row 2.
-SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/shared/statusline-prompt.sh"
-[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/shared/statusline-prompt.sh"
+# collapse_pwd/git_prompt_ansi_segment/visible_len are canonical, shared with
+# claude/statusline.sh and with h4x0r.zsh-theme's own interactive prompt (the
+# zsh theme renders through the sibling git_prompt_zsh_segment in the same
+# file instead - same state/color/glyph decisions, zsh's own color syntax).
+# Located relative to this script (no fork) so a surprising $HOME cannot
+# silently blank out row 2.
+SL_LIB="${BASH_SOURCE[0]%/*}/../zsh/shared/prompt-segments.sh"
+[ -r "$SL_LIB" ] || SL_LIB="$HOME/dotfiles/zsh/shared/prompt-segments.sh"
 source "$SL_LIB"
-
-resolve_active_theme
 
 # Width available to row 2: everything except the anti-wrap margin, less the
 # product badge and its separating space when that badge will be kept (see the
@@ -69,10 +69,14 @@ if [ "$COLS" -ge 60 ]; then
   ROW2_AVAIL=$((ROW2_AVAIL - BADGE_LEN - 1))
 fi
 
-# Render Zsh theme prompt line for the current workspace directory, telling the
-# theme how much room it has (theme_render_columns explains the conversion)
+# Render the pwd + git segments for the current workspace directory, telling
+# them how much room they have (theme_render_columns explains the conversion)
 theme_render_columns "$ROW2_AVAIL"
-ZSH_THEME_PROMPT=$(render_zsh_theme_prompt "$CWD" "$ACTIVE_THEME" "$THEME_COLUMNS")
+COLUMNS="$THEME_COLUMNS"
+collapsed_pwd=$(collapse_pwd "$CWD")
+git_segment=$(git_prompt_ansi_segment "$CWD")
+PROMPT_LINE2="$collapsed_pwd"
+[ -n "$git_segment" ] && PROMPT_LINE2="${PROMPT_LINE2} ${git_segment}"
 
 # ─── ANSI Colors & Styles (From statusline_example.sh) ───────────────────────
 # Real escape bytes rather than "\033" text, so visible_len() below can match
@@ -240,12 +244,8 @@ LINE1_CONTENT="${LEFT_LINE1}${padding1}${RIGHT_LINE1}"
 # ==============================================================================
 # ROW 2: CWD & VCS  │  Product Info (Right-aligned)
 # ==============================================================================
-# Left part of Row 2: Zsh Theme Prompt, or the shared fallback if it failed
-if [ -n "$ZSH_THEME_PROMPT" ]; then
-  LEFT_LINE2="${ZSH_THEME_PROMPT}"
-else
-  LEFT_LINE2=$(render_fallback_prompt "$CWD")
-fi
+# Left part of Row 2: collapsed pwd + git segment built above
+LEFT_LINE2="${PROMPT_LINE2}"
 
 # Right part of Row 2: Subtle dimmed grey product badge. Dropped on narrow
 # terminals, and whenever the theme prompt is long enough that keeping it would
