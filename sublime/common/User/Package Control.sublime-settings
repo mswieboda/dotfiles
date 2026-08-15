@@ -5,6 +5,7 @@
   ],
   "installed_packages":
   [
+    "AutoProjects",
     "Babel",
     "CMake",
     "Crystal",
@@ -27,7 +28,7 @@
     "SideBarEnhancements",
     "SortBy",
     "Svelte",
-    "TypeScriptSyntax"
+    "TypeScriptSyntax",
   ],
   "repositories":
   [

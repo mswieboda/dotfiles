@@ -49,4 +49,5 @@
   "font_size": 21,
   "font_size_orig_bak": 15,
   "index_files": true,
+  "auto_generate_projects": false,
 }
