@@ -55,6 +55,7 @@ export LESSOPEN='| p() { chroma --fail "$1" || cat "$1"; }; p "%s"'
 # use chroma for colorize
 export ZSH_COLORIZE_TOOL=chroma
 
+# --- GIT ---
 # show every untracked file as a unified diff, one per file, via git's own pager
 git_diff_untracked() {
   git ls-files --others --exclude-standard -z |
@@ -66,6 +67,12 @@ alias gdut='git_diff_untracked'
 alias gl='git log --graph --pretty=format:"%C(auto)%h %s %C(auto)%d"'
 alias gpl='git pull'
 alias gs='git status'
+# alias gri="git rebase -i $(git merge-base origin/main HEAD)"
+
+gri() {
+  local base="${1:-origin/main}"
+  git rebase -i "$(git merge-base "$base" HEAD)"
+}
 
 # run any git command with delta side-by-side disabled (unified view) for easy copying
 gud() {
@@ -85,6 +92,8 @@ gsd() {
     git -c delta.side-by-side=true "$@"
   fi
 }
+
+# --- DELTA diff colors ---
 
 # preview every delta syntax-theme against a real diff, using our own [delta] config
 # (`delta --show-syntax-themes` renders a fixed built-in demo that ignores minus/plus-style,
