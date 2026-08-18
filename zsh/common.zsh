@@ -55,10 +55,6 @@ export LESSOPEN='| p() { chroma --fail "$1" || cat "$1"; }; p "%s"'
 # use chroma for colorize
 export ZSH_COLORIZE_TOOL=chroma
 
-# Anthropic API key, pulled from macOS Keychain rather than hardcoded — same pattern
-# should be used for any other tokens (see ~/.zshrc.local for machine-local secrets)
-# export ANTHROPIC_API_KEY=$(security find-generic-password -s "Claude Code" -w)
-
 # show every untracked file as a unified diff, one per file, via git's own pager
 git_diff_untracked() {
   git ls-files --others --exclude-standard -z |
@@ -232,7 +228,7 @@ flat_zshrc() {
         done
 
         # `eval`-triggered sources are never a literal line in one of *our* dotfiles — they're
-        # always third-party tool init output (jenv, direnv, nvm, ...) — so treat them the same
+        # always third-party tool init output (jenv, direnv, fnm, ...) — so treat them the same
         # as an explicit skip: never recurse into external internals, just note where they came from.
         local block
         if (( ! known )); then

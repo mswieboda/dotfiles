@@ -4,10 +4,6 @@
 # --- win defender anti-virus check ---
 alias wdav-check="$HOME/dev/wdav-check/wdav-check.sh"
 
-# --- AI TUIs ---
-# CTRL+G opens the prompt in Sublime; --wait blocks so the TUI waits for the save/close
-alias claude='EDITOR="subl --new-window --wait" claude'
-
 # --- RUBY ---
 # alias be="bundle exec"
 
@@ -299,11 +295,13 @@ export PATH=$PATH:$ANDROID_HOME/tools
 export PATH=$PATH:$ANDROID_HOME/tools/bin
 export PATH=$PATH:$ANDROID_HOME/platform-tools
 
+# --- React Natvie ---
 # Android ReactNative fastlane deployment to Google
 # https://docs.fastlane.tools/getting-started/android/setup/#set-up-environment-variables
 # export LC_ALL=en_US.UTF-8
 # export LANG=en_US.UTF-8
 
+# --- Java ---
 # sdkman for java JDK zulu 11 (NOT USING - jenv instead!)
 # THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 # export SDKMAN_DIR="$HOME/.sdkman"
@@ -312,3 +310,35 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 # jEnv - JDK env switcher like nvm, rbenv etc
 export PATH="$HOME/.jenv/bin:$PATH"
 eval "$(jenv init -)"
+
+# --- JavaScript / Node / ETC ---
+# yarn and node modules
+# export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
+
+# nvm Node Version Manager
+# export NVM_DIR="$HOME/.nvm"
+# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# fnm (Fast Node Manager, better then nvm)
+eval "$(fnm env --use-on-cd --shell zsh)"
+
+
+# --- Claude ---
+# Anthropic API key, pulled from macOS Keychain rather than hardcoded — same pattern
+# should be used for any other tokens (see ~/.zshrc.local for machine-local secrets)
+# export ANTHROPIC_API_KEY=$(security find-generic-password -s "Claude Code" -w)
+
+# CTRL+G opens the prompt in Sublime; --wait blocks so the TUI waits for the save/close
+alias claude='EDITOR="subl --new-window --wait" claude'
+
+# --- ASDF ---
+# # asdf
+# export ASDF_DATA_DIR="~/.asdf" # not needed, unless needs to customize
+# export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+# # append completions to fpath
+# fpath=(${ASDF_DATA_DIR:-$HOME/.asdf}/completions $fpath)
+
+# --- DIR ENV ---
+# # direnv
+# eval "$(direnv hook zsh)"
