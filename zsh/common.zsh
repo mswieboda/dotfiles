@@ -67,7 +67,9 @@ alias gdut='git_diff_untracked'
 alias gl='git log --graph --pretty=format:"%C(auto)%h %s %C(auto)%d"'
 alias gpl='git pull'
 alias gs='git status'
-# alias gri="git rebase -i $(git merge-base origin/main HEAD)"
+alias gap='git add -p'
+alias gr='git restore'
+alias grp='git restore -p'
 
 gri() {
   local base="${1:-origin/main}"
