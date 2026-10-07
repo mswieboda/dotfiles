@@ -295,7 +295,7 @@ export PATH=$PATH:$ANDROID_HOME/tools
 export PATH=$PATH:$ANDROID_HOME/tools/bin
 export PATH=$PATH:$ANDROID_HOME/platform-tools
 
-# --- React Natvie ---
+# --- React Native ---
 # Android ReactNative fastlane deployment to Google
 # https://docs.fastlane.tools/getting-started/android/setup/#set-up-environment-variables
 # export LC_ALL=en_US.UTF-8
@@ -342,3 +342,8 @@ alias claude='EDITOR="subl --new-window --wait" claude'
 # --- DIR ENV ---
 # # direnv
 # eval "$(direnv hook zsh)"
+
+
+
+# --- BACKEND ---
+source "$HOME/dev/tastyworks-developer-guides/nomad/nomad-commands.sh"
