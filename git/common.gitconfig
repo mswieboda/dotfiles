@@ -58,6 +58,12 @@
 [include]
   path = ~/.machine.gitconfig
 
+# --- Homebrew's own repos: no fsmonitor (its daemon holds brew update's lock) ---
+[includeIf "gitdir:/opt/homebrew/"]
+  path = ~/dotfiles/git/homebrew.gitconfig
+[includeIf "gitdir:/usr/local/Homebrew/"]
+  path = ~/dotfiles/git/homebrew.gitconfig
+
 # --- untracked local overrides (secrets, never committed) ---
 [include]
   path = ~/.local.gitconfig

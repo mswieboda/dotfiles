@@ -1,0 +1,7 @@
+# ~/dotfiles/git/homebrew.gitconfig — overrides applied only to Homebrew's own git repos
+# loaded via [includeIf "gitdir:..."] in common.gitconfig, after ~/.machine.gitconfig
+
+[core]
+  # fsmonitor's daemon inherits `brew update`'s lock file and outlives it, leaving
+  # "Another `brew update` process is already running" behind until it's killed
+  fsmonitor = false
