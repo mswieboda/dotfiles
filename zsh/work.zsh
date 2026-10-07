@@ -345,5 +345,6 @@ alias claude='EDITOR="subl --new-window --wait" claude'
 
 
 
-# --- BACKEND ---
-source "$HOME/dev/tastyworks-developer-guides/nomad/nomad-commands.sh"
+# --- Nomad ---
+# tool to access tasty backend web servers
+source "/Users/matt.swieboda@tastytrade.com/dev/tastyworks-developer-guides/nomad/nomad-commands.sh"
