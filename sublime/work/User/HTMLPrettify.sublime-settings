@@ -1,0 +1,7 @@
+{
+  // fnm's `default` alias — stable across `fnm install` / `fnm default` upgrades
+  "node_path":
+  {
+    "osx": "~/.local/share/fnm/aliases/default/bin/node"
+  }
+}

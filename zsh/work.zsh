@@ -312,14 +312,6 @@ export PATH="$HOME/.jenv/bin:$PATH"
 eval "$(jenv init -)"
 
 # --- JavaScript / Node / ETC ---
-# yarn and node modules
-# export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
-
-# nvm Node Version Manager
-# export NVM_DIR="$HOME/.nvm"
-# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
 # fnm (Fast Node Manager, better then nvm)
 eval "$(fnm env --use-on-cd --shell zsh)"
 
@@ -331,13 +323,6 @@ eval "$(fnm env --use-on-cd --shell zsh)"
 
 # CTRL+G opens the prompt in Sublime; --wait blocks so the TUI waits for the save/close
 alias claude='EDITOR="subl --new-window --wait" claude'
-
-# --- ASDF ---
-# # asdf
-# export ASDF_DATA_DIR="~/.asdf" # not needed, unless needs to customize
-# export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
-# # append completions to fpath
-# fpath=(${ASDF_DATA_DIR:-$HOME/.asdf}/completions $fpath)
 
 # --- DIR ENV ---
 # # direnv
