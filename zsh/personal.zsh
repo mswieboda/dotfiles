@@ -24,6 +24,8 @@ eval "$(fnm env --use-on-cd --shell zsh)"
 # --- AI TUIs ---
 # CTRL+G opens the prompt in Sublime; --wait blocks so the TUI waits for the save/close
 alias agy='EDITOR="subl --new-window --wait" agy'
+# CTRL+G opens the prompt in Sublime; --wait blocks so the TUI waits for the save/close
+alias claude='EDITOR="subl --new-window --wait" claude'
 
 # Pi (AI agent TUI)
 # export PATH="$HOME/.local/share/fnm/node-versions/v22.19.0/installation/bin:$PATH"

@@ -30,7 +30,7 @@ autoload -U zmv
 export XDG_CONFIG_HOME=$HOME/.config
 
 # iTerm shell integration
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+# test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
 # --- EDITOR ---
 export EDITOR=vim
