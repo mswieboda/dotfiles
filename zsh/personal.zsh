@@ -51,6 +51,9 @@ alias claude='EDITOR="subl --new-window --wait" claude'
 # export VCPKG_ROOT=$HOME/ext_libs/vcpkg
 # export PATH=$VCPKG_ROOT:$PATH
 
+# --- Postgres libpq ---
+export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+
 # --- AETHERLUX (ALX) WORKTREE HELPERS ---
 
 _alx_matches() {
