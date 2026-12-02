@@ -14,7 +14,7 @@
     "dist",
     "bin",
     "tmp",
-    "lib",
+    // "lib",
     "log",
     // "android",
     "ios",
